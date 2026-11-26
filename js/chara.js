@@ -573,19 +573,21 @@ if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.round
     const isHair = (ch) => ch === 'h' || ch === 'H' || ch === 'l';
     // 目：前向きは 5・12列目、横向きは 12列目（どちらも 11〜12段目）
     if (dd !== 'up') {
-      const ex = dd === 'down' ? [4, 11] : [11];
+      // 眼鏡の 人は 目が 1ドット 内側（レンズの 中。型紙 全身_眼鏡_*.png に 合わせる）
+      const gl = look.extra === 'glasses' && A[`acc.glasses.${dd}`];
+      if (gl) stamp(gl, 2);
+      const ex = gl ? (dd === 'down' ? [5, 10] : [12]) : dd === 'down' ? [4, 11] : [11];
       const eye = look.eye || 'dot';
+      const bg = gl ? 'g' : 's'; // 目を 消した あとの 色（眼鏡の 人は レンズ）
       ex.forEach((x) => {
-        if (eye === 'closed') { set(x, 11, 's'); set(x, 12, 'e'); set(x + (x < 8 ? -1 : 1), 12, 'e'); }
-        else if (eye === 'smile') { set(x, 12, 's'); set(x - 1, 12, 'e'); set(x + 1, 12, 'e'); }
-        if (mood === 'angry') { set(x, 11, 's'); set(x + (x < 8 ? 1 : -1), 10, 'e'); }
+        if (eye === 'closed') { set(x, 11, bg); set(x, 12, 'e'); set(x + (x < 8 ? -1 : 1), 12, 'e'); }
+        else if (eye === 'smile') { set(x, 12, bg); set(x - 1, 12, 'e'); set(x + 1, 12, 'e'); }
+        if (mood === 'angry') { set(x, 11, bg); set(x + (x < 8 ? 1 : -1), 10, 'e'); }
         if (mood === 'sad') set(x + (x < 8 ? -1 : 1), 10, 'e');
       });
       if (look.extra === 'glasses') {
-        // 眼鏡の 部品（art/chara.txt の acc.glasses.*。型紙で 直せる）を 頭と 同じ 2段目から 重ねる
-        const gl = A[`acc.glasses.${dd}`];
-        if (gl) stamp(gl, 2);
-        else {
+        // 眼鏡の 部品（art/chara.txt の acc.glasses.*。型紙で 直せる）は 目より 先に 重ねてある
+        if (!gl) {
           ex.forEach((x) => { [[-1, 11], [1, 11], [-1, 12], [1, 12]].forEach(([dx, y]) => set(x + dx, y, 'g')); });
           if (dd === 'down') for (let x = 6; x <= 9; x++) set(x, 11, 'o');
         }
@@ -616,7 +618,7 @@ if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.round
     const P = {
       o: LINE, e: LINE, s: C.skin, S: C.skinS, w: '#ffffff', h: C.hair, H: C.hairS, l: C.hairL, b: C.blush,
       c: C.outfit, C: C.outfitS, p: C.pants, P: tone(C.pants, 0.8), f: C.shoe, d: 'rgba(40,30,60,0.27)',
-      x: ec, X: tone(ec, 0.75), W: '#fffaf0', r: '#b0504a', g: '#e4f2ff', B: look.beardColor || '#eeeef4',
+      x: ec, X: tone(ec, 0.75), W: '#fffaf0', r: '#b0504a', F: '#3a3040', g: '#e4f2ff', B: look.beardColor || '#eeeef4',
     };
     let g = L.map((r) => r.map((ch) => (ch === '.' ? null : P[ch] || null)));
     if (flip) g = g.map((r) => r.slice().reverse());

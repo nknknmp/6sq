@@ -431,6 +431,94 @@
   }
 
   // 記録（スロット）を 選んだとき：つづき／はじめから／ほかへ コピー／消す
+  // ---------- 記録の 書き出し・読みこみ ----------
+  // 記録は ブラウザの 中（ページの URL ごと）に あるので、別の URL・端末へ 移すときに 文字列に して 運ぶ。
+  // 形式：「6SQ1:」＋ 記録の JSON を base64 に した もの（日本語の 名前も 崩れないよう UTF-8 で）
+  const SAVE_HEAD = '6SQ1:';
+  const encodeSave = (raw) => SAVE_HEAD + btoa(unescape(encodeURIComponent(raw)));
+  function decodeSave(text) {
+    const t = String(text || '').replace(/\s+/g, '');
+    if (!t.startsWith(SAVE_HEAD)) return null;
+    try {
+      const raw = decodeURIComponent(escape(atob(t.slice(SAVE_HEAD.length))));
+      const d = JSON.parse(raw);
+      return d && d.v === 1 && d.name ? raw : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function saveExport(n) {
+    const raw = localStorage.getItem(slotKey(n));
+    if (!raw) return;
+    const code = encodeSave(raw);
+    const d = JSON.parse(raw);
+    modal(
+      `<h3>📤 記録 ${n} を 書き出す</h3>
+       <p class="small-note">下の 文字を まるごと コピーして、メモ帳や LINE の 自分あて などに 残してください。
+       別の 端末・別の URL では「📥 読みこむ」に 貼りつけると 続きから 遊べます。</p>
+       <textarea class="save-code" readonly>${code}</textarea>
+       <button class="btn primary wide" data-act="copy">📋 コピーする</button>
+       <button class="btn wide" data-act="file">💾 ファイルで 保存する</button>
+       <button class="btn wide ghost" data-act="back">もどる</button>`,
+      {
+        copy: async (a, el) => {
+          const ta = document.querySelector('.save-code');
+          try { await navigator.clipboard.writeText(code); } catch (e) { ta.select(); document.execCommand('copy'); }
+          el.textContent = '✅ コピーしました';
+        },
+        file: () => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' }));
+          a.download = `六層クエスト_記録_${d.name}_${d.day || 1}日目.txt`;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        },
+        back: () => slotMenu(n),
+      }
+    );
+    const ta = document.querySelector('.save-code');
+    if (ta) ta.addEventListener('focus', () => ta.select());
+  }
+  function saveImport(n) {
+    const cur = load(n);
+    const put = (raw) => {
+      const d = JSON.parse(raw);
+      const go = () => {
+        try { localStorage.setItem(slotKey(n), raw); } catch (e) { return toast('保存できませんでした'); }
+        closeModal();
+        toast(`記録 ${n} に「${d.name} Lv${d.lv}・${d.day || 1}日目」を 読みこみました`);
+        screenTitle();
+      };
+      if (!cur) return go();
+      modal(`<p>記録 ${n}（${esc(cur.name)} Lv${cur.lv}・${cur.day || 1}日目）に、<br>読みこんだ 記録（${esc(d.name)} Lv${d.lv}・${d.day || 1}日目）を 上書きします。<br>今の 記録 ${n} は 消えます。いいですか？</p>
+        <div class="row"><button class="btn danger" data-act="yes">はい</button><button class="btn" data-act="no">やめる</button></div>`, { yes: go, no: () => slotMenu(n) });
+    };
+    modal(
+      `<h3>📥 記録 ${n} に 読みこむ</h3>
+       <p class="small-note">書き出した 文字（6SQ1: で 始まる もの）を 貼りつけて「読みこむ」。保存した ファイルを 選んでも かまいません。</p>
+       <textarea class="save-code" placeholder="6SQ1:……"></textarea>
+       <button class="btn primary wide" data-act="go">読みこむ</button>
+       <label class="btn wide save-file">📄 ファイルを 選ぶ<input type="file" accept=".txt,text/plain" hidden></label>
+       <p class="small-note warn" id="save-err"></p>
+       <button class="btn wide ghost" data-act="back">もどる</button>`,
+      {
+        go: () => {
+          const raw = decodeSave(document.querySelector('.save-code').value);
+          if (!raw) { document.getElementById('save-err').textContent = '読みこめませんでした。書き出した 文字を まるごと 貼りつけたか 確かめてください。'; return; }
+          put(raw);
+        },
+        back: () => slotMenu(n),
+      }
+    );
+    const inp = document.querySelector('.save-file input');
+    if (inp) inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      f.text().then((t) => { document.querySelector('.save-code').value = t.trim(); });
+    });
+  }
+
   function slotMenu(n) {
     const d = load(n);
     const info = (x) => (x ? `${esc(x.name)} Lv${x.lv}・${x.day || 1}日目` : '空き');
@@ -440,9 +528,13 @@
        ${d ? '<button class="btn primary wide" data-act="cont">つづきから</button>' : ''}
        <button class="btn wide" data-act="fresh">はじめから</button>
        ${d ? '<button class="btn wide" data-act="copy">ほかの 記録に コピー</button>' : ''}
+       ${d ? '<button class="btn wide" data-act="exp">📤 記録を 書き出す（バックアップ・引っ越し）</button>' : ''}
+       <button class="btn wide" data-act="imp">📥 書き出した 記録を ここに 読みこむ</button>
        ${d ? '<button class="btn wide danger" data-act="del">この 記録を 消す</button>' : ''}
        <button class="btn wide ghost" data-act="close">やめる</button>`,
       {
+        exp: () => saveExport(n),
+        imp: () => saveImport(n),
         cont: () => {
           closeModal();
           useSlot(n);

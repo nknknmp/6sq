@@ -462,3 +462,8 @@ body, .btn, .choice, .stage-btn, .cust, .relic-card { font-weight: normal; }
 .manual-full { max-height: 68vh; overflow: auto; border: 2px solid var(--line); background: #fff; margin-bottom: 8px; -webkit-overflow-scrolling: touch; }
 .manual-full img { width: 100%; display: block; }
 .manual-full.zoom img { width: 220%; max-width: none; }
+
+/* 記録の 書き出し・読みこみ */
+.save-code { width: 100%; height: 96px; font-size: 11px; font-family: monospace; word-break: break-all; border: 2px solid var(--line); border-radius: 4px; padding: 6px; margin: 6px 0; box-sizing: border-box; background: #fff; color: #333; }
+.save-file { display: block; text-align: center; cursor: pointer; }
+.small-note.warn { color: #c0504a; }

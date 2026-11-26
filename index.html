@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2a2238">
+  <!-- 会員だけに URL を 配る。検索エンジンに 載せない -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="六層クエスト">
+  <title>六層クエスト</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // 診断用：エラーが 起きたら 画面に 出し、PC のサーバーにも 知らせる（serve.log に 残る）
+    (function () {
+      function report(kind, msg) {
+        if (location.protocol === 'file:') return; // サーバー経由で 開いたときだけ
+        try { new Image().src = '/__log?k=' + kind + '&m=' + encodeURIComponent(String(msg).slice(0, 300)) + '&t=' + Date.now(); } catch (e) {}
+      }
+      function show(msg) {
+        report('err', msg);
+        var d = document.getElementById('boot-err');
+        if (!d) {
+          d = document.createElement('div');
+          d.id = 'boot-err';
+          d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:999;background:#fff0f0;color:#900;border:3px solid #900;border-radius:10px;padding:10px;font:13px sans-serif;white-space:pre-wrap;word-break:break-all';
+          (document.body || document.documentElement).appendChild(d);
+        }
+        d.textContent += 'エラー: ' + msg + '\n（この画面を スクショして 送ってください）\n' + navigator.userAgent + '\n\n';
+      }
+      window.addEventListener('error', function (e) { show((e.message || 'error') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
+      window.addEventListener('unhandledrejection', function (e) { show('promise: ' + (e.reason && e.reason.message || e.reason)); });
+      window.addEventListener('load', function () { report('ok', 'loaded ' + Math.round(performance.now()) + 'ms ' + screen.width + 'x' + screen.height + ' dpr' + devicePixelRatio); });
+    })();
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="dialog"></div>
+  <div id="modal"></div>
+
+  <script src="data/quizdata.js"></script>
+  <!-- 2つ目のアプリの問題（会員限定のため GitHub には無い。無くても動く） -->
+  <script src="data/quizdata2.js" onerror="window.QUIZ_EXTRA = null"></script>
+  <script src="data/manual.js" onerror="window.MANUAL = null"></script>
+  <script src="js/story.js"></script>
+  <script src="js/pixart.js"></script>
+  <script src="js/chara.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/pad.js"></script>
+  <script src="js/atlas.js" onerror="window.ATLAS = null"></script>
+  <script src="js/maps.js"></script>
+  <script src="js/town.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/dungeon.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

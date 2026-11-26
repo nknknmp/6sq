@@ -19,7 +19,7 @@
     // 診断用：エラーが 起きたら 画面に 出し、PC のサーバーにも 知らせる（serve.log に 残る）
     (function () {
       function report(kind, msg) {
-        if (location.protocol === 'file:') return; // サーバー経由で 開いたときだけ
+        if (location.protocol === 'file:' || location.hostname.endsWith('github.io')) return; // PC の サーバー経由で 開いたときだけ（公開ページでは 送らない）
         try { new Image().src = '/__log?k=' + kind + '&m=' + encodeURIComponent(String(msg).slice(0, 300)) + '&t=' + Date.now(); } catch (e) {}
       }
       function show(msg) {

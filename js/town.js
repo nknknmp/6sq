@@ -57,6 +57,49 @@
     c.fillRect(0, 0, w, h);
     c.restore();
   }
+  // ---- 街灯（田舎でない 町の 夜）。道の ふちに 5マスおき。18時〜6時に 灯る ----
+  function lampsOf(m) {
+    if (m.lamps) return m.lamps;
+    const gr = m.grid;
+    const road = (x, y) => !!(gr[y] && gr[y][x] && gr[y][x].g === 'road');
+    const out = [];
+    for (let y = 1; y < gr.length - 1; y++) for (let x = 1; x < gr[0].length - 1; x++) {
+      const c = gr[y][x];
+      if (!road(x, y) || c.spot || c.bld) continue;
+      if ((!road(x, y - 1) && x % 5 === 2) || (!road(x - 1, y) && road(x, y - 1) && y % 5 === 2)) out.push({ x, y });
+    }
+    return (m.lamps = out);
+  }
+  const lampsHere = () => (!M.room && M.town && M.town.theme !== 'rural' ? lampsOf(M) : []);
+  const lampOn = () => { const h = G.hourNow() % 24; return h >= 18 || h < 6; };
+  function drawLamp(c, l, lit) {
+    const k = T / 16;
+    const x = l.x * T;
+    const y = l.y * T;
+    c.fillStyle = '#2a2a38';
+    c.fillRect(x + 7 * k, y + 4 * k, 2 * k, 12 * k);
+    c.fillRect(x + 5 * k, y + 14 * k, 6 * k, 2 * k);
+    c.fillRect(x + 4 * k, y + 0 * k, 8 * k, 1.5 * k);
+    c.fillStyle = lit ? '#fff2b0' : '#8a8a98';
+    c.fillRect(x + 5 * k, y + 1.5 * k, 6 * k, 3 * k);
+  }
+  // 灯りの 光（夜の 色かぶせの 上に 足す）
+  function drawGlows(c) {
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    lampsHere().forEach((l) => {
+      const gx = (l.x + 0.5) * T;
+      const gy = (l.y + 0.3) * T;
+      const r = T * 3.4;
+      const g = c.createRadialGradient(gx, gy, 0, gx, gy, r);
+      g.addColorStop(0, 'rgba(255,214,120,0.5)');
+      g.addColorStop(1, 'rgba(255,214,120,0)');
+      c.fillStyle = g;
+      c.fillRect(gx - r, gy - r, 2 * r, 2 * r);
+    });
+    c.restore();
+  }
+
   // 営業時間外なら メッセージを返す
   function closedMsg(type) {
     const hrs = (M.town.id === 'village' && ST.HOURS_VILLAGE[type]) || ST.HOURS[type];
@@ -1638,6 +1681,7 @@
       // 家具の 奥行き＝置く マスの いちばん 下の 段。同じ 段なら 人が 手前
       M.room.def.items.filter((t) => !t.walk && t.img).forEach((t) => people.push({ y: t.flat ? OY + t.y - 0.5 : OY + t.y + t.h - 1 - 0.01, draw: () => drawArtItem(ctx, t, T / 16) }));
     }
+    { const lit = lampOn(); lampsHere().forEach((l) => people.push({ y: l.y + 0.4, draw: () => drawLamp(ctx, l, lit) })); }
     people.sort((a, b) => a.y - b.y).forEach((p) => p.draw());
     // 素材の 町：木の 葉・屋根を 人の 上に 重ね、看板は いちばん 上
     if (M.atlas && upperLayer) {
@@ -1646,6 +1690,7 @@
       drawLabels();
     }
     if (!M.room) tint(ctx, canvas.width, canvas.height);
+    if (lampOn()) drawGlows(ctx);
     const ck = document.getElementById('clock');
     if (ck) ck.textContent = G.clockText();
   }
@@ -1990,7 +2035,7 @@
     if (spot === 'gate') return leaveTo(() => World.enter({ from: M.town.id }));
     const home = ST.HOMES[s.home.tier];
     if ((spot === 'bench' || spot === 'tent') && s.home.town === M.town.id && home.where === spot) return homeMenu();
-    if (spot === 'bench') return talk([['sys', '古い ベンチだ。'], { choices: [['💤 ここで 野宿する（HP 30%回復）', () => sleep('bench', 0)], ['やめる', () => {}]] }]);
+    if (spot === 'bench') return talk([['sys', '古い ベンチだ。'], ...roughWarn(), { choices: [['💤 ここで 野宿する（HP 30%回復）', () => sleep('bench', 0)], ['やめる', () => {}]] }]);
   }
 
   function enterBuilding(b) {
@@ -2325,7 +2370,8 @@
   // ================= 宿屋・温泉・闇市 =================
   function innMenu() {
     const p = priceOf(30);
-    talk([['sys', `宿屋「一泊 ${p} ゴールド。HPが 全回復して、つぎの日に なります。」`], { choices: [[`泊まる（💰${p}）`, () => sleep('inn', p)], ['やめる', () => {}]] }]);
+    const day = G.hourNow() < 18 ? '（まだ 昼間だけど、いつでも 泊まれる。休むと つぎの日の 朝に なる）' : '';
+    talk([['sys', `宿屋「一泊 ${p} ゴールド。HPが 全回復して、つぎの日に なります。」${day}`], { choices: [[`泊まる（💰${p}）`, () => sleep('inn', p)], ['やめる', () => {}]] }]);
   }
   function onsenMenu() {
     const p = priceOf(25);
@@ -2545,19 +2591,34 @@
   // where: 'mom'（母さんの家）| 'inn'（宿屋）| 'room'（自分の部屋・家）| 'bench'（野宿）
   function sleep(where, price) {
     const s = S();
-    if (G.hourNow() < 18) return talk([['hero', 'まだ 明るい…。もう少し 動ける。'], ['sys', `（眠れるのは 18:00 から。いまは ${G.clockText()}）`]]);
+    if (where !== 'inn' && G.hourNow() < 18) return talk([['hero', 'まだ 明るい…。もう少し 動ける。'], ['sys', `（眠れるのは 18:00 から。いまは ${G.clockText()}）`]]);
     if (price && s.gold < price) return talk([['sys', 'お金が 足りない…']]);
     s.gold -= price;
     wake(where, where === 'bench' ? 0.2 : 1);
   }
 
+  // 外で 寝る日が 続いて いるとき、寝る前に 出す 警告
+  function roughWarn() {
+    const n = S().rough || 0;
+    if (!n) return [];
+    return [['sys', n >= 2 ? `（外で 寝る日が ${n}日 続いている。もう 体が もたない…。宿屋か 家で ちゃんと 寝よう）` : '（昨日も 外で 寝た。続けると 体を こわすかも…）']];
+  }
+
   // 24時を 過ぎて 倒れる
   function collapse() {
+    const s = S();
+    const t = M && M.room && M.room.type;
+    const mine = t && (t === 'mom' || (s.home.town === M.town.id && ST.HOMES[s.home.tier].where === t));
+    // 人の 家・店の 中で 倒れたら ベンチ代わりには ならない。病院に 運ばれる（診察代は かかるが 体力は 回復する）
+    if (t && !mine && t !== 'dojo') {
+      const fee = priceOf(60);
+      return talk([['hero', 'ふらふら… もう 限界だ…。'], ['sys', `${esc(M.room.def.name || '人の 家')}の 中で 眠りこんでしまった。…倒れているのを 見つけた 人が 病院に 運んでくれた。`]], () => wake('hospital', 1, { fee }));
+    }
     talk([['hero', 'ふらふら… もう 限界だ…。'], ['sys', 'その場で 眠りこんでしまった。']], () => wake('bench', 0.2));
   }
 
   // 朝が来る。where: 'mom' | 'inn' | 'room' | 'bench' | 'dojo' | 'field'、rate: HP の回復割合
-  function wake(where, rate) {
+  function wake(where, rate, opts = {}) {
     G = window.G;
     const s = S();
     const before = s.hp;
@@ -2572,6 +2633,8 @@
       lines.push(['hero', s.drinks >= 2 ? '頭が ガンガンする…… 飲みすぎた……。' : 'うう… ちょっと 頭が 重い…。'], ['sys', 'お酒の せいで 眠りが 浅かった。（回復 半分・寝坊）']);
       s.drinks = 0;
     }
+    // 外で 寝る 日が 何日 続いているか（ちゃんとした 所で 寝たら 0 に 戻る）
+    s.rough = where === 'bench' || where === 'field' ? (s.rough || 0) + 1 : 0;
     // 外で 寝ると 少ししか 回復しない。場所しだいで いろいろ 起きる
     if (where === 'bench' || where === 'field') {
       const kind = where === 'field' ? 'field' : townDef(s.town).theme;
@@ -2606,6 +2669,19 @@
         if (kind === 'rural' && roll() < 0.2) { rate += 0.2; lines.push(['sys', '誰かが 毛布を かけてくれていた。…あったかい。']); }
       }
     }
+    // 外で 寝る日が 続くと 体を こわす。2日目から HP が 減り、続くほど 大きく（最大 40%）。警告も 出す
+    if (s.rough >= 2) {
+      hurt += Math.min(0.4, 0.1 * (s.rough - 1));
+      lines.push(['sys', s.rough >= 3 ? `外で 寝る日が ${s.rough}日 続いている。体が ボロボロだ…。（HP 大きく減少）` : '外で 寝る日が 続いて、体が 休まらない…。（HP 減少）']);
+      lines.push(['hero', s.rough >= 3 ? 'このままじゃ 倒れる…。宿屋か 家で ちゃんと 寝なきゃ…！' : 'そろそろ ちゃんとした 所で 寝ないと やばいな…。']);
+    }
+    // 人の 家で 倒れて 病院に 運ばれた：診察代が かかる（体力は 回復する）
+    if (where === 'hospital') {
+      const fee = opts.fee || 0;
+      const pay = Math.min(s.gold, fee);
+      s.gold -= pay;
+      lines.push(['sys', '病院で 目を 覚ました。点滴を 打たれて、ぐっすり 眠れたようだ。'], ['sys', `診察代 💰${pay}ゴールド${pay < fee ? '（持ち合わせが 足りない 分は 負けて もらった）' : ''}`]);
+    }
     if (s.spouse) rate = Math.max(rate, 1);
     s.hp = Math.min(G.maxHp(), Math.round(s.hp + G.maxHp() * rate));
     if (hurt) s.hp = Math.max(1, s.hp - Math.round(G.maxHp() * hurt));
@@ -2632,7 +2708,7 @@
     Sound.sfx('heal');
     setTimeout(() => {
       // 家・宿・道場で 起きたら その 部屋の 中から 始まる
-      const room = { mom: 'mom', dojo: 'dojo', inn: 'inn', room: ST.HOMES[s.home.tier].where }[where];
+      const room = { mom: 'mom', dojo: 'dojo', inn: 'inn', room: ST.HOMES[s.home.tier].where, hospital: townDef(s.town).buildings.includes('hospital') ? 'hospital' : undefined }[where];
       if (where === 'field') World.enter();
       else enter({ fresh: true, room, quiet: true });
       talk(lines);
@@ -2942,7 +3018,7 @@
   // 動作確認用
   window.Town.__debug = {
     // tools/check_rooms.mjs が 部屋の 通れる・話しかけられるを 調べる のに 使う
-    estateMenu, roomDef, makeRoom, hostNpc, roomGeom: () => ({ OX, OY, RW, RH, EXIT }),
+    estateMenu, collapse, innMenu, roomDef, makeRoom, hostNpc, roomGeom: () => ({ OX, OY, RW, RH, EXIT }),
     prepareRooms: (id) => { G = window.G; W = 24; H = 18; M = { town: townDef(id), grid: [], blds: [] }; },
     get M() { return M; }, get P() { return P; }, get NPCS() { return NPCS; },
     building: (type) => enterBuilding(M.blds.find((b) => b.type === type)),

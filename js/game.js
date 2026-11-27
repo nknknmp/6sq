@@ -413,7 +413,7 @@
     view(
       `<div class="title-screen">
         <div class="stars"></div>
-        <div class="logo">
+        <div class="logo" data-act="logo">
           <div class="logo-sub">〜みならい治療家と六つの層〜</div>
           <h1>六層<br>クエスト</h1>
         </div>
@@ -421,15 +421,86 @@
         <div class="title-btns">
           ${SLOTS.map((n) => `<button class="btn ${n === SLOT ? 'primary' : ''}" data-act="slot" data-arg="${n}">記録 ${n}<small>${info(load(n))}</small></button>`).join('')}
           <button class="btn small ghost" data-act="mute">${Sound.muted ? '🔇 音：OFF' : '🔊 音：ON'}</button>
+          ${debugOn() ? '<button class="btn small ghost" data-act="debug">🛠 デバッグ（町から はじめる）</button>' : ''}
         </div>
         <div class="credit">クイズ出典：六層クイズアドベンチャー<br>絵の素材：Modern Interiors / Modern Exteriors - LimeZu（limezu.itch.io）・Sprout Lands - Cup Nooble（cupnooble.itch.io）</div>
       </div>`,
       {
         slot: (a) => slotMenu(Number(a)),
+        debug: screenDebug,
+        // ロゴを 5回 タップすると デバッグの ボタンが 出る（この ブラウザに 覚えさせる）
+        logo: () => {
+          logoTaps = (logoTaps || 0) + 1;
+          if (logoTaps >= 5 && !debugOn()) {
+            try { localStorage.setItem('6sq_debug', '1'); } catch (e) { /* */ }
+            toast('🛠 デバッグが 使えるように なりました');
+            screenTitle();
+          }
+        },
         mute: () => {
           Sound.setMuted(!Sound.muted);
           screenTitle();
         },
+      }
+    );
+  }
+
+  // ---------- デバッグ：各町に 着いたときの 状態から はじめる ----------
+  // 記録 1〜3 とは 別の 9番に 作るので、ふだんの 記録は 消えない。町の 解放値（story.js TOWNS の unlock）まで 進んだ 状態
+  let logoTaps = 0;
+  const DEBUG_SLOT = 9;
+  const debugOn = () => {
+    try { return /[?&]debug/.test(location.search) || localStorage.getItem('6sq_debug') === '1'; } catch (e) { return false; }
+  };
+  function debugSave(townId) {
+    const t = STORY.TOWNS.find((x) => x.id === townId);
+    const d = newSave('デバッグ');
+    if (townId === 'village') return d; // 村は ふつうの はじまり（母さんの家から）
+    const u = t.unlock;
+    d.town = townId;
+    d.unlocked = u;
+    d.cleared = Array.from({ length: Math.min(u, STAGES.length) }, (_, i) => i);
+    d.lv = 1 + u * 2;
+    d.gold = 200 + u * 150;
+    d.items = { herb: 5, eye: 3, sand: 1, bomb: 1 };
+    d.clinicOpen = true;
+    d.day = 1 + u * 2;
+    d.flags = { ch0: true, metShisho: true };
+    STORY.CHAPTERS.filter((c) => c.at > 0 && c.at <= u).forEach((c) => { d.flags['ch' + c.at] = true; });
+    const keep = S;
+    S = d;
+    d.hp = maxHp();
+    S = keep;
+    return d;
+  }
+  function screenDebug() {
+    const old = load(DEBUG_SLOT);
+    modal(
+      `<h3>🛠 デバッグ</h3>
+       <p class="small-note">その 町に はじめて 着いたときの 状態（レベル・お金・クリア済みの 洞窟・章）から はじめます。<br>
+       ふだんの 記録 1〜3 は 消えません（デバッグ用の 別の 記録に 保存されます）。</p>
+       ${STORY.TOWNS.map((t) => `<button class="btn wide" data-act="go" data-arg="${t.id}">${esc(t.name)}<small>${esc(t.kind)}・洞窟 ${t.unlock}つ クリア</small></button>`).join('')}
+       ${old ? `<button class="btn wide" data-act="cont">▶ デバッグ記録の つづき<small>${esc(old.name)} Lv${old.lv}・${old.day || 1}日目</small></button>` : ''}
+       <button class="btn wide ghost" data-act="close">とじる</button>`,
+      {
+        go: (id) => {
+          closeModal();
+          useSlot(DEBUG_SLOT);
+          S = debugSave(id);
+          save();
+          Sound.sfx('levelup');
+          Town.enter(id === 'village' ? { fresh: true, room: 'mom' } : { at: 'gate', fresh: true });
+        },
+        cont: () => {
+          closeModal();
+          useSlot(DEBUG_SLOT);
+          S = old;
+          S.opt = S.opt || { autoNext: true };
+          if (S.where === 'run' && S.run) screenMap();
+          else if (S.where === 'world') World.enter();
+          else Town.enter({ at: 'mom', fresh: true });
+        },
+        close: closeModal,
       }
     );
   }
@@ -754,11 +825,12 @@
       `<div class="page">
         <h2>📕 復習の書</h2>
         <p class="small-note">まちがえた問題は、戦闘で出やすくなります。続けて2回正解すると「克服」。</p>
+        ${window.MANUAL && window.MANUAL.length ? '<button class="btn wide" data-act="msearch">🔎 手技を 探す（手技まとめ・早見表）</button>' : ''}
         <div class="row"><button class="btn small ${onlyWeak ? 'primary' : ''}" data-act="weak">苦手だけ</button><button class="btn small ${onlyWeak ? '' : 'primary'}" data-act="all">克服ずみも</button></div>
         ${body}
       </div>
       <nav class="menu"><button class="btn wide" data-act="back">もどる</button></nav>`,
-      { back, weak: () => screenReview(back, true), all: () => screenReview(back, false) }
+      { back, weak: () => screenReview(back, true), all: () => screenReview(back, false), msearch: () => manualSearch() }
     );
   }
 
@@ -1125,7 +1197,20 @@
     manualCache.set(key, scored);
     return scored;
   }
-  // 一覧（小さな 絵）→ 押すと 大きく。大きい 絵は 指で スクロール、🔍 で 2倍
+  // 1ページを 大きく 見る。大きい 絵は 指で スクロール、🔍 で 2倍
+  function manualFull(pg, onList, onClose) {
+    modal(
+      `<div class="manual-full"><img src="img/manual/${pg}.jpg" alt=""></div>
+       <div class="row"><button class="btn" data-act="zoom">🔍 拡大</button><button class="btn" data-act="list">◀ 一覧</button><button class="btn primary" data-act="close">とじる</button></div>`,
+      {
+        zoom: (a, el) => { const f = document.querySelector('.manual-full'); f.classList.toggle('zoom'); el.textContent = f.classList.contains('zoom') ? '🔍 もとに' : '🔍 拡大'; },
+        list: onList,
+        close: onClose,
+      }
+    );
+  }
+  const manualName = (pg) => { const r = (window.MANUAL || []).find((x) => x.p === pg); return `${r ? r.b || 'まとめ' : ''} ${Number(pg.replace(/\D/g, ''))}ページ`; };
+  // 一覧（小さな 絵）→ 押すと 大きく
   function manualView(q, back) {
     const list = manualPages(q);
     const done = () => { closeModal(); if (back) back(); };
@@ -1133,20 +1218,57 @@
       `<h3>📖 関係の ありそうな ページ</h3>
        <p class="small-note">問題の 言葉が 出てくる ページを 探しました（文字の 読み取りなので、外れも あります）</p>
        <div class="manual-list">${list.map((x) => `<button class="manual-thumb" data-act="open" data-arg="${x.p}"><img src="img/manual/${x.p}.jpg" alt="" loading="lazy"><small>${esc(x.b)} ${Number(x.p.replace(/\D/g, ''))}ページ・${x.hit.slice(0, 4).map(esc).join('、')}</small></button>`).join('')}</div>
+       <button class="btn wide ghost" data-act="search">🔎 ほかの 言葉で 探す</button>
        <button class="btn wide" data-act="close">とじる</button>`,
       {
-        open: (pg) => modal(
-          `<div class="manual-full"><img src="img/manual/${pg}.jpg" alt=""></div>
-           <div class="row"><button class="btn" data-act="zoom">🔍 拡大</button><button class="btn" data-act="list">◀ 一覧</button><button class="btn primary" data-act="close">とじる</button></div>`,
-          {
-            zoom: (a, el) => { const f = document.querySelector('.manual-full'); f.classList.toggle('zoom'); el.textContent = f.classList.contains('zoom') ? '🔍 もとに' : '🔍 拡大'; },
-            list: () => manualView(q, back),
-            close: done,
-          }
-        ),
+        open: (pg) => manualFull(pg, () => manualView(q, back), done),
+        search: () => manualSearch(() => manualView(q, back)),
         close: done,
       }
     );
+  }
+
+  // その場で 手技を 検索（手技まとめ・手技早見表の 文字から）。空白で 区切ると、すべて 含む ページだけ
+  let manualQuery = '';
+  function manualFind(query) {
+    const M = window.MANUAL || [];
+    const terms = query.replace(/[　\s]+/g, ' ').trim().split(' ').filter(Boolean);
+    if (!terms.length || terms.join('').length < 2) return null;
+    const out = [];
+    M.forEach((pg) => {
+      if (!terms.every((t) => pg.t.includes(t))) return;
+      const sc = terms.reduce((n, t) => n + pg.t.split(t).length - 1, 0);
+      const i = pg.t.indexOf(terms[0]);
+      const snip = (i > 12 ? '…' : '') + pg.t.slice(Math.max(0, i - 12), i + 30) + '…';
+      out.push({ p: pg.p, sc, snip });
+    });
+    return out.sort((a, b) => b.sc - a.sc).slice(0, 12);
+  }
+  // onBack：閉じたあとに 戻る 画面（無ければ 閉じるだけ）
+  function manualSearch(onBack) {
+    const close = () => { closeModal(); if (onBack) onBack(); };
+    const rows = (res) => (res === null ? '<p class="small-note">2文字以上 入れてください</p>'
+      : !res.length ? '<p class="small-note">見つかりませんでした。言葉を 変えて みてください</p>'
+      : `<div class="manual-list">${res.map((x) => `<button class="manual-thumb" data-act="open" data-arg="${x.p}"><img src="img/manual/${x.p}.jpg" alt="" loading="lazy"><small><b>${esc(manualName(x.p))}</b><br>${esc(x.snip)}</small></button>`).join('')}</div>`);
+    const show = () => {
+      modal(
+        `<h3>🔎 手技を 探す</h3>
+         <p class="small-note">手技まとめ・手技早見表の 文字から 探します。空白で 区切ると、すべて 含む ページだけ 出します（読み取りの 間違いも あります）</p>
+         <input id="ms-in" class="name-in" type="search" placeholder="例：鵞足　腰仙関節　ショパール" value="${esc(manualQuery)}">
+         <div id="ms-out">${rows(manualFind(manualQuery))}</div>
+         <button class="btn wide" data-act="close">とじる</button>`,
+        {
+          open: (pg) => manualFull(pg, show, close),
+          close,
+        }
+      );
+      const inp = document.getElementById('ms-in');
+      inp.addEventListener('input', () => {
+        manualQuery = inp.value;
+        document.getElementById('ms-out').innerHTML = rows(manualFind(manualQuery));
+      });
+    };
+    show();
   }
 
   let panelTimer = null;

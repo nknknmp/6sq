@@ -134,7 +134,49 @@
       // 1つめの 宝箱（お守り入り）は 強敵が 守っている
       if (c && n === 0) put(i, { id: 'elite', type: 'elite', solid: true, guards: c.id });
     });
-    if (tabletRoom !== null) put(tabletRoom, { id: 'tablet', type: 'tablet', solid: true });
+    // 石碑の 部屋は ときどき 回復の 泉や、なぜか 誰かが 住んでいる 部屋に なる
+    D.tabletKind = 'tablet';
+    if (tabletRoom !== null) {
+      const v = r();
+      D.tabletKind = v < 0.4 ? 'tablet' : v < 0.65 ? 'spring' : 'home';
+      if (D.tabletKind === 'tablet') put(tabletRoom, { id: 'tablet', type: 'tablet', solid: true });
+      else if (D.tabletKind === 'spring') put(tabletRoom, { id: 'spring', type: 'spring', solid: true });
+      else {
+        put(tabletRoom, { id: 'resident', type: 'resident', solid: true, who: Math.floor(r() * ST.HOME_FOLKS.length) }, false);
+        ['bed', 'table', 'shelf'].forEach((k) => put(tabletRoom, { id: 'furn_' + k, type: 'furn', kind: k, solid: true }, false));
+      }
+    }
+    // 住人の 部屋は 家具が 隅で ふさぎあって 届かなく なることが あるので、届かない ものは 取り除く
+    if (D.tabletKind === 'home') {
+      const reach = new Set([idx(D.start.x, D.start.y)]);
+      const q = [[D.start.x, D.start.y]];
+      const blocked = (x, y) => !isFloor(x, y) || D.objs.some((o) => o.x === x && o.y === y && o.solid);
+      while (q.length) {
+        const [x, y] = q.shift();
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          if (blocked(x + dx, y + dy) || reach.has(idx(x + dx, y + dy))) continue;
+          reach.add(idx(x + dx, y + dy));
+          q.push([x + dx, y + dy]);
+        }
+      }
+      const ok = (o) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => reach.has(idx(o.x + dx, o.y + dy)));
+      D.objs = D.objs.filter((o) => !((o.type === 'furn' || o.type === 'resident') && !ok(o)));
+      if (!D.objs.some((o) => o.type === 'resident')) {
+        D.objs = D.objs.filter((o) => o.type !== 'furn');
+        D.tabletKind = 'tablet';
+        put(tabletRoom, { id: 'tablet', type: 'tablet', solid: true });
+      }
+    }
+    // 落とし穴：床の ひび割れの 下に 仕込まれている（踏むと HP が 少し 減る）。入口・休憩所・ボスの 部屋には 置かない
+    D.traps = [];
+    for (let t = 0; t < 40 && D.traps.length < 4; t++) {
+      const x = ri(1, W - 2);
+      const y = ri(1, H - 2);
+      const room = roomAt[idx(x, y)];
+      if (!isFloor(x, y) || used.has(idx(x, y)) || room === startRoom || room === restRoom || room === bossRoom) continue;
+      if (Math.abs(x - D.start.x) + Math.abs(y - D.start.y) < 6 || D.traps.some((q) => Math.abs(q.x - x) + Math.abs(q.y - y) < 4)) continue;
+      D.traps.push({ x, y });
+    }
     // 床の 飾り（通れる）
     D.deco = [];
     for (let k = 0; k < 40; k++) {
@@ -234,8 +276,29 @@
     }
     const o = objAt(P.x, P.y);
     if (o && o.type === 'stairs') return askExit();
+    // 落とし穴（ひび割れた 床）
+    const ti = D.traps.findIndex((t) => t.x === P.x && t.y === P.y);
+    rn.traps = rn.traps || [];
+    if (ti >= 0 && !rn.traps.includes(ti)) {
+      rn.traps.push(ti);
+      P.path = [];
+      const dmg = Math.max(3, Math.round(G.maxHp() * 0.06));
+      S().hp = Math.max(1, S().hp - dmg);
+      Sound.sfx('hurt');
+      G.save();
+      updateHud();
+      return Town.talk([['sys', `かちり、と 床が 抜けた！ 落とし穴だ…！<br>（HP -${dmg}。ひび割れた 床には 気を つけよう）`]]);
+    }
     // 休憩所と ボスの 部屋では 出くわさない
     const ri = D.roomAt[idx(P.x, P.y)];
+    // ボスの 部屋に はじめて 入ったら、不穏な 気配を 知らせる（怖さを 前もって 伝える）
+    if (ri === D.bossRoom && !rn.used.includes('bossroom')) {
+      rn.used.push('bossroom');
+      G.save();
+      P.path = [];
+      const lore = ST.BOSS_LORE[rn.stage];
+      if (lore) return Town.talk([['sys', lore.warn], ['sys', '…この 先に、何かが いる。']]);
+    }
     if (ri === D.restRoom || ri === D.bossRoom) return;
     steps++;
     if (steps < 6) return;
@@ -298,8 +361,10 @@
       }], ['まだ… 準備を する', () => {}]] }]);
     }
     if (o.type === 'boss') {
+      const lore = ST.BOSS_LORE[rn.stage];
       return Town.talk([
-        ['sys', `奥に 巨大な 気配…。<br><b>${esc(st.boss)}</b>が 要石の 上に 居座っている。`],
+        ...(lore ? [['sys', lore.see]] : []),
+        ['sys', `<b>${esc(st.boss)}</b>が 要石の 上に 居座っている。`],
         { choices: [['挑む', () => { leave(); G.dungeonBattle('boss', null); }], ['まだ やめておく', () => {}]] },
       ]);
     }
@@ -311,22 +376,52 @@
       return G.nodeEvent(() => enter());
     }
     if (o.type === 'fire') return Town.talk([['sys', 'ぱちぱちと たき火が 燃えている。あったかい。']]);
+    if (o.type === 'spring') {
+      if (rn.used.includes('spring')) return Town.talk([['sys', '泉の 水は もう 少ししか 残っていない。…さっき 飲んだ 分で 十分だ。']]);
+      rn.used.push('spring');
+      const amt = Math.round(G.maxHp() * 0.4);
+      G.heal(amt);
+      Sound.sfx('heal');
+      G.save();
+      return Town.talk([['sys', '岩の 間から、きれいな 水が こんこんと 湧いている。<br>一口 飲むと、体が ふわっと 軽くなった。'], ['sys', `回復の 泉だ！ HPが ${amt} ほど 回復した。`]], updateHud);
+    }
+    if (o.type === 'furn') {
+      const say = { bed: '誰かの ベッドだ。毛布が きちんと たたまれている。…洞窟の 中なのに。', table: 'テーブルの 上に 飲みかけの お茶。まだ ほんのり 温かい。', shelf: '本棚に 古い 本が ぎっしり。「六層で 迷わない 本」…ずいぶん 読みこまれている。' }[o.kind];
+      return Town.talk([['sys', say]]);
+    }
+    if (o.type === 'resident') {
+      const f = ST.HOME_FOLKS[o.who];
+      const n = rn.res || 0;
+      rn.res = n + 1;
+      const first = !rn.used.includes('resgift');
+      const lines = [[{ name: f.name, look: f.look }, f.lines[Math.min(n, f.lines.length - 1)]]];
+      if (first) {
+        rn.used.push('resgift');
+        S().items[f.gift] = Math.min(G.ITEM_MAX, (S().items[f.gift] || 0) + 1);
+        G.save();
+        lines.push(['sys', `${G.ITEMS[f.gift].icon}${G.ITEMS[f.gift].name}を もらった！`]);
+      }
+      return Town.talk(lines);
+    }
     if (o.type === 'npc') return restTalk();
   }
 
   // 最後の 層の 主（シガラミが 待っている）。一度 倒したら ふつうの ボス戦に
   const isFinal = () => run().stage === G.STAGES.length - 1 && !S().cleared.includes(run().stage);
 
+  // 休憩所の 人は 洞窟ごとに 違う（story.js の REST_FOLKS の stages）
   function restFolk() {
-    const L = layerOf(run().stage);
-    return ST.REST_FOLKS.find((f) => f.layers.includes(L)) || ST.REST_FOLKS[0];
+    const st = run().stage;
+    return ST.REST_FOLKS.find((f) => f.stages.includes(st)) || ST.REST_FOLKS[0];
   }
 
   function restTalk() {
     const rn = run();
     const f = restFolk();
     const first = !rn.used.includes('met');
-    if (first) { rn.used.push('met'); G.save(); }
+    // 別の 洞窟で すでに 会った 人なら「また 会ったな」
+    const metBefore = !!S().flags['rf_' + f.id];
+    if (first) { rn.used.push('met'); S().flags['rf_' + f.id] = true; G.save(); }
     const opts = [];
     opts.push(['🛒 買い物', () => { leave(); G.nodeShop(() => enter(), { title: `🛒 ${esc(ST.NAMES[f.id])}の 品`, line: `${esc(ST.NAMES[f.id])}「${f.shop}」` }); }]);
     if (!rn.used.includes('rest')) opts.push([`🍵 たき火で 休む（HP 全回復）`, () => {
@@ -337,9 +432,18 @@
       G.save();
       Town.talk([[f.id, f.rest], ['sys', 'HPが 全回復した。']], updateHud);
     }]);
-    if (!rn.used.includes('train')) opts.push(['🔥 腕だめしの 問答（3問）', () => { rn.used.push('train'); G.save(); leave(); G.training(() => enter(), 'rest', { head: `🔥 ${ST.NAMES[f.id]}の 問答`, intro: `${ST.NAMES[f.id]}「${f.quiz}」` }); }]);
+    // クイズばかりに ならない よう、ふつうの 話も できる。1回ごとに 1つ、最後は この 洞窟の ボスの うわさ
+    opts.push(['💬 話を 聞く', () => {
+      const lore = ST.BOSS_LORE[rn.stage];
+      const talks = f.chat.concat(lore ? [f.lead + lore.rumor] : []);
+      const n = rn.chat || 0;
+      rn.chat = n + 1;
+      G.save();
+      Town.talk([[f.id, n < talks.length ? talks[n] : '…もう 話せる ことは 話したかな。また 気が向いたら おいで。']]);
+    }]);
+    if (!rn.used.includes('train')) opts.push(['🔥 腕だめし（クイズ 3問・おまけ）', () => { rn.used.push('train'); G.save(); leave(); G.training(() => enter(), 'rest', { head: `🔥 ${ST.NAMES[f.id]}の 問答`, intro: `${ST.NAMES[f.id]}「${f.quiz}」` }); }]);
     opts.push(['じゃあね', () => {}]);
-    Town.talk([[f.id, first ? f.greet : f.again], { choices: opts }]);
+    Town.talk([[f.id, first ? (metBefore && f.greet2 ? f.greet2 : f.greet) : f.again], { choices: opts }]);
   }
 
   // ================= 描画 =================
@@ -350,7 +454,16 @@
     const f = (n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))))).toString(16).padStart(2, '0');
     return '#' + f(0) + f(8) + f(4);
   };
+  // 場所ごとの 見た目：草原・砂地・氷は 洞窟の レンガでは なく 別の 質感に する。無い 場所は 色相だけ 変える 洞窟
+  const THEME_OF = { 0: 'meadow', 3: 'ice', 4: 'sand', 5: 'sand', 6: 'meadow', 9: 'meadow' };
+  const THEMES = {
+    meadow: { floor: '#9ccf7a', floor2: '#8fc470', pebble: '#76b05a', face: '#3f7a3a', brick: '#2f6a30', faceL: '#5a9a4a', top: '#2c6630', topEdge: '#215a28', crystal: '#ffe066', crystalD: '#ff8fab' },
+    sand: { floor: '#e8d49a', floor2: '#e0c98c', pebble: '#c8b070', face: '#c8a060', brick: '#a88040', faceL: '#dcb878', top: '#9a7438', topEdge: '#7a5a2a', crystal: '#ffe08a', crystalD: '#d8a850' },
+    ice: { floor: '#d8ecf8', floor2: '#cfe6f4', pebble: '#b0d0e8', face: '#8cb8d8', brick: '#6ea0c8', faceL: '#b8dcf0', top: '#5a88b0', topEdge: '#456f98', crystal: '#ffffff', crystalD: '#9ad0f0' },
+  };
+  const themeOf = () => THEME_OF[D.stage] || 'cave';
   function palette(hue) {
+    if (THEMES[themeOf()]) return { void: '#16121e', ...THEMES[themeOf()] };
     return {
       void: '#16121e',
       floor: hex(hue, 22, 72), floor2: hex(hue, 22, 68), pebble: hex(hue, 18, 58),
@@ -377,6 +490,8 @@
         if (isFloor(x, y)) {
           px(X, Y, P16, P16, (x + y) % 2 ? C.floor : C.floor2);
           for (let k = 0; k < 3; k++) if (r() < 0.5) px(X + Math.floor(r() * 14) + 1, Y + Math.floor(r() * 14) + 1, 1, 1, C.pebble);
+          if (themeOf() === 'sand' && r() < 0.35) px(X + 3, Y + 6 + Math.floor(r() * 4), 8, 1, C.floor2);
+          if (themeOf() === 'meadow' && r() < 0.3) { px(X + 4 + Math.floor(r() * 6), Y + 8, 1, 3, C.pebble); px(X + 5 + Math.floor(r() * 6), Y + 7, 1, 3, C.pebble); }
           continue;
         }
         // 床に となりあう 壁だけ 描く。床の 真上の 壁は 正面（レンガ）を 見せる
@@ -384,7 +499,14 @@
         if (!near) { px(X, Y, P16, P16, C.void); continue; }
         if (isFloor(x, y + 1)) {
           px(X, Y, P16, P16, C.face);
-          for (let row = 0; row < 4; row++) {
+          if (themeOf() === 'meadow') {
+            // 草原：生け垣（葉の かたまり）
+            for (let k = 0; k < 14; k++) px(X + Math.floor(r() * 14), Y + Math.floor(r() * 14), 2, 2, r() < 0.5 ? C.faceL : C.brick);
+          } else if (themeOf() === 'ice') {
+            // 氷：ななめの つや
+            for (let k = 0; k < 4; k++) { px(X + 2 + k * 4, Y + 10 - k * 2, 2, 1, C.faceL); px(X + 3 + k * 4, Y + 11 - k * 2, 1, 1, '#ffffff'); }
+            px(X, Y + 12, P16, 1, C.brick);
+          } else for (let row = 0; row < 4; row++) {
             px(X, Y + row * 4 + 3, P16, 1, C.brick);
             const off = row % 2 ? 4 : 0;
             for (let bx = off; bx < P16; bx += 8) px(X + bx, Y + row * 4, 1, 3, C.brick);
@@ -405,6 +527,12 @@
       if (d.t === 0) { px(X + 7, Y + 6, 2, 6, C.crystal); px(X + 5, Y + 9, 2, 3, C.crystal); px(X + 10, Y + 8, 2, 4, C.crystalD); px(X + 7, Y + 6, 1, 2, '#ffffff'); }
       else if (d.t === 1) { px(X + 5, Y + 10, 6, 3, C.pebble); px(X + 6, Y + 9, 4, 1, C.pebble); px(X + 6, Y + 10, 2, 1, C.floor); }
       else { px(X + 4, Y + 11, 1, 2, C.crystalD); px(X + 6, Y + 10, 1, 3, C.crystalD); px(X + 8, Y + 11, 1, 2, C.crystalD); }
+    });
+    // 落とし穴の 目印：床の ひび割れ（よく 見ると 分かる）
+    D.traps.forEach((t) => {
+      const X = t.x * P16;
+      const Y = t.y * P16;
+      px(X + 4, Y + 7, 3, 1, C.pebble); px(X + 6, Y + 8, 2, 1, C.pebble); px(X + 8, Y + 9, 3, 1, C.pebble); px(X + 7, Y + 6, 1, 2, C.pebble); px(X + 9, Y + 10, 1, 2, C.pebble);
     });
     // 入口の 階段
     D.objs.filter((o) => o.type === 'stairs').forEach((o) => {
@@ -450,6 +578,24 @@
     rect(f ? 4 : 10, 4, 1, 2, '#ffb23a');
   });
 
+  const springImg = (f) => pix('spring' + f, 16, 14, (rect) => {
+    rect(1, 4, 14, 9, '#8a8a9a'); rect(2, 3, 12, 1, '#a8a8b8'); rect(1, 12, 14, 1, '#6a6a7a');
+    rect(3, 5, 10, 6, '#5ab8e8'); rect(4, 5, 8, 2, '#8fe0ff');
+    rect(f ? 5 : 9, 7, 2, 1, '#ffffff'); rect(f ? 9 : 6, 9, 1, 1, '#ffffff');
+    rect(7, 1 + f, 2, 3, '#8fe0ff'); rect(6, 0, 4, 1, '#cfeeff');
+  });
+  const bedImg = () => pix('bed', 16, 13, (rect) => {
+    rect(0, 3, 16, 9, '#8a5a3a'); rect(1, 4, 14, 6, '#e8e0d0'); rect(1, 4, 5, 6, '#fff8e8'); rect(6, 5, 9, 5, '#c86a6a'); rect(6, 5, 9, 1, '#e88a8a'); rect(0, 12, 16, 1, '#5a3a2a');
+  });
+  const tableImg = () => pix('table', 16, 14, (rect) => {
+    rect(1, 4, 14, 3, '#c89a5a'); rect(1, 4, 14, 1, '#e0b878'); rect(3, 7, 2, 6, '#8a5a3a'); rect(11, 7, 2, 6, '#8a5a3a');
+    rect(9, 1, 4, 3, '#f0f0f8'); rect(13, 2, 1, 2, '#f0f0f8'); rect(10, 2, 2, 1, '#8a5a3a');
+  });
+  const shelfImg = () => pix('shelf', 14, 18, (rect) => {
+    rect(0, 0, 14, 18, '#8a5a3a'); rect(1, 1, 12, 16, '#5a3a2a');
+    [3, 8, 13].forEach((y, i) => { rect(1, y + 2, 12, 1, '#8a5a3a'); ['#c86a6a', '#6a9ac8', '#e8c860', '#7ab87a', '#b88ad0'].forEach((c, k) => rect(2 + k * 2 + (i % 2), y - 2 + (k % 2), 2, 4, c)); });
+  });
+
   const monCache = {};
   function monImg(kind) {
     const st = G.STAGES[D.stage];
@@ -488,6 +634,15 @@
     ctx.drawImage(staticLayer, 0, 0, W * T, H * T);
     const rn = run();
     const k = T / PIX;
+    // 踏んだ 落とし穴（暗い 穴）
+    (rn.traps || []).forEach((i) => {
+      const t = D.traps[i];
+      if (!t) return;
+      ctx.fillStyle = '#1c1426';
+      ctx.fillRect((t.x + 0.12) * T, (t.y + 0.3) * T, T * 0.76, T * 0.5);
+      ctx.fillStyle = '#3a2a48';
+      ctx.fillRect((t.x + 0.12) * T, (t.y + 0.3) * T, T * 0.76, T * 0.1);
+    });
     // 物と 人（奥から 順に）
     const list = D.objs.filter((o) => !gone(o) && o.type !== 'stairs').map((o) => ({ y: o.y, o }));
     list.push({ y: P.py, hero: true });
@@ -499,6 +654,9 @@
       if (o.type === 'chest') Chara.drawPixels(ctx, chestImg(rn.opened.includes(o.id)), X, Y, k);
       else if (o.type === 'tablet') Chara.drawPixels(ctx, tabletImg(!rn.used.includes('tablet')), X, Y, k);
       else if (o.type === 'fire') Chara.drawPixels(ctx, fireImg(Math.floor(now / 220) % 2), X, Y, k);
+      else if (o.type === 'spring') Chara.drawPixels(ctx, springImg(Math.floor(now / 400) % 2), X, Y, k);
+      else if (o.type === 'furn') Chara.drawPixels(ctx, { bed: bedImg, table: tableImg, shelf: shelfImg }[o.kind](), X, Y, k);
+      else if (o.type === 'resident') Chara.drawPerson(ctx, ST.HOME_FOLKS[o.who].look, X, (o.y + 0.92) * T, T * 1.25, 'down', 0);
       else if (o.type === 'npc') Chara.drawPerson(ctx, ST.LOOKS[restFolk().id], X, (o.y + 0.92) * T, T * 1.25, 'down', 0);
       else if (o.type === 'boss' && isFinal()) {
         Chara.drawPerson(ctx, ST.LOOKS.shigarami, (o.x - 0.5) * T, (o.y + 0.92) * T, T * 1.25, 'down', 0);

@@ -33,6 +33,7 @@
     agency: { label: '結婚相談所', roof: '#f4a0c4', wall: '#fff0f8' },
     hospital: { label: '病院', roof: '#9fd0e8', wall: '#ffffff' },
     minka: { label: '', roof: '#a8b8c8', wall: '#f6f6fa' },
+    hut: { label: '山奥の 小屋', roof: '#8a7a5a', wall: '#efe6d0' },
     super: { label: 'スーパー', roof: '#8cc48c', wall: '#fffaf0' },
     apart: { label: 'ユビサキ荘', roof: '#8a98b8', wall: '#fff8e8' },
     mutsu: { label: '無痛院 出張所', roof: '#e8e8f0', wall: '#ffffff' },
@@ -102,6 +103,14 @@
 
   // 営業時間外なら メッセージを返す
   function closedMsg(type) {
+    // 限界集落の 出張カーは 3日おきの 昼間だけ
+    if (M.town.id === 'genkai' && type === 'shop') {
+      const d = S().day;
+      if (d % 3 !== 0) return `出張カーは 3日おきに 来る。今日は 来ない 日だ。（つぎは ${d + (3 - (d % 3))}日目）`;
+      const h = G.hourNow();
+      if (h < 9 || h >= 16) return '出張カーは 9:00〜16:00 だけ 停まっている。';
+      return '';
+    }
     const hrs = (M.town.id === 'village' && ST.HOURS_VILLAGE[type]) || ST.HOURS[type];
     if (!hrs) return '';
     const h = G.hourNow();
@@ -340,6 +349,12 @@
         items: [it('shelf', 1, 2, 2), it('shelf', 7, 2, 2), it('shelf', 1, 4, 1, 2), it('shelf', 8, 4, 1, 2), it('counter', 4, 3, 2), it('window', 4, 0, 2)],
         hosts: [host(town.id === 'hijino' ? 'shiori' : 'clerk', 4, 2)],
       };
+      case 'hut': return {
+        name: '山奥の 小屋', floor: 'wood', wall: '#d8c8a8',
+        items: [it('shelf', 1, 2, 2), it('table', 3, 4, 2, 2), it('futon', 7, 2, 2, 2)],
+        hosts: [],
+        guests: ST.GENKAI_ROOMS.hut.guests,
+      };
       case 'used': return {
         name: '中古屋', floor: 'wood', wall: '#e8e0c8',
         items: [it('shelf', 1, 2, 3), it('shelf', 6, 2, 3), it('crate', 1, 5), it('crate', 8, 5), it('crate', 8, 4), it('counter', 3, 4, 4)],
@@ -385,7 +400,7 @@
           items: [it('window', 2, 0, 2), it('window', 6, 0, 2), it('bed', 1, 2, 1, 2, { act: 'home' }), it('tbed', 4, 2, 2, 1, { act: 'home' }), it('table', 7, 4, 2), it('plant', 8, 2), it('rug', 3, 5, 3)],
           hosts: s.mom === 'myhouse' ? [host('mom', 6, 3, { as: 'momHouse' })] : [],
         }
-        : { name: '空き家', floor: 'wood', wall: '#eeeae0', items: [it('sign', 5, 3, 1, 1, { act: 'sign', text: `「売り家」の 札。お値段 ${priceOf(ST.HOMES[5].price).toLocaleString()} ゴールド。（不動産屋へ）` })], hosts: [] };
+        : { name: '空き家', floor: 'wood', wall: '#eeeae0', items: [it('sign', 5, 3, 1, 1, { act: 'sign', text: (town.freeHome ? '「ご自由に お使い ください」の 札。お値段は 0 ゴールド。（村長の家へ）' : `「売り家」の 札。お値段 ${priceOf(ST.HOMES[5].price).toLocaleString()} ゴールド。（不動産屋へ）`) })], hosts: [] };
     }
     return { name: '', floor: 'wood', wall: '#eee', items: [], hosts: [] };
   }
@@ -479,6 +494,20 @@
         : { name: '貸しスペース', atlas: true, wallArt: 'wall_yellow', floorArt: 'floor_house', items: [
           it('sign', 5, 3, 1, 1, { img: 'c_board', act: 'sign', text: '「貸しスペース あります。お問い合わせは 不動産屋へ」' }),
         ], hosts: [] };
+      // 山奥ニートの 小屋：本棚・台所・こたつ・ふとん。住人は ケイ（限界集落）
+      case 'hut': return {
+        name: '山奥の 小屋', atlas: true, wallArt: 'wall_cream', floorArt: 'floor_house',
+        items: [
+          it('shelf', 1, 2, 2, 1, { img: 'bookshelf' }),
+          it('kitchen', 4, 2, 1, 1, { img: 'stove' }), it('kitchen', 5, 2, 1, 1, { img: 'sink' }), it('kitchen', 6, 2, 1, 1, { img: 'fridge' }),
+          it('futon', 7, 2, 2, 2, { img: 'futon_me' }),
+          it('table', 3, 4, 2, 2, { img: 'chabudai' }),
+          it('tv', 1, 5, 1, 1, { img: 'tv' }),
+          it('plant', 1, 6, 1, 1, { img: 'bonsai' }),
+        ],
+        hosts: [],
+        guests: ST.GENKAI_ROOMS.hut.guests,
+      };
       case 'house': return mine
         ? {
           name: '★わが家（整体院）', atlas: true, wallArt: 'wall_cream', floorArt: 'floor_house',
@@ -489,7 +518,7 @@
           hosts: s.mom === 'myhouse' ? [host('mom', 6, 3, { as: 'momHouse' })] : [],
         }
         : { name: '空き家', atlas: true, wallArt: 'wall_cream', floorArt: 'floor_house', items: [
-          it('sign', 5, 3, 1, 1, { img: 'c_board', act: 'sign', text: `「売り家」の 札。お値段 ${priceOf(ST.HOMES[5].price).toLocaleString()} ゴールド。（不動産屋へ）` }),
+          it('sign', 5, 3, 1, 1, { img: 'c_board', act: 'sign', text: (town.freeHome ? '「ご自由に お使い ください」の 札。お値段は 0 ゴールド。（村長の家へ）' : `「売り家」の 札。お値段 ${priceOf(ST.HOMES[5].price).toLocaleString()} ゴールド。（不動産屋へ）`) }),
         ], hosts: [] };
       // 病院（14×10）：受付の 奥に 看護師。ベッドが 3つ（入院中の 母さん・患者さん）。待合の いすと 患者さん
       case 'hospital': {
@@ -751,6 +780,7 @@
 
   // 民家：地下座敷に 病魔に とりつかれた ケンゴさんが いる。近くの ヤエが 事情を 話してくれる
   function minkaTalk() {
+    if (M.town.id === 'genkai') return talk([['sys', G.pick(ST.GENKAI_MINKA)]]);
     if (M.town.id !== 'village') return G.toast('だれかの 家だ。');
     talk([
       ['sys', '戸は 固く 閉まっている。…家の 床下から、低い 声が 聞こえる。'],
@@ -1606,6 +1636,7 @@
     const home = ST.HOMES[s.home.tier];
     const mine = s.home.town === M.town.id && home.where === b.type;
     if (mine) return '★わが整体院';
+    if (M.town.id === 'genkai') { const g = { shop: '出張カー', realestate: '村長の家', house: '空き家（ただ）' }[b.type]; if (g) return g; }
     if (b.type === 'house') return '空き家（売り物）';
     if (b.type === 'shop' && M.town.id === 'village') return '雑貨屋';
     if (b.type === 'mom' && S().evicted) return '管理物件';
@@ -1931,12 +1962,41 @@
     G.showLevelUps(ups, () => { G.closeModal(); done && done(); });
   }
 
+  // 状態バー（HP・お金）だけ 描きなおす
+  function refreshStatus() {
+    const el = document.querySelector('.status');
+    if (el) el.outerHTML = G.statusBar();
+  }
+  // 限界集落：畑の 手伝いで お小遣い（半日・HP 少し減る・1日1回）
+  function farmTalk(npc, who) {
+    const s = S();
+    meet(npc.id);
+    if (s.flags['farm' + s.day]) return talk([[who, '今日は もう 十分 助かったよ。腰を 休めなさい。また 明日の。']]);
+    if (G.hourNow() >= 16) return talk([[who, '日が 暮れて きたのう。今日は もう 終いじゃ。また 明日 頼むよ。']]);
+    talk([[who, npc.folk.lines[0]], { choices: [
+      ['手伝う（半日・HP 少し減る）', () => {
+        const pay = G.gainGold(40 + Math.floor(Math.random() * 30), true);
+        G.passTime(240);
+        s.hp = Math.max(1, s.hp - Math.max(2, Math.round(G.maxHp() * 0.08)));
+        s.flags['farm' + s.day] = true;
+        const veg = Math.random() < 0.3;
+        if (veg) s.items.herb = Math.min(G.ITEM_MAX, (s.items.herb || 0) + 1);
+        G.save();
+        refreshStatus();
+        Sound.sfx('heal');
+        talk([['hero', '（収穫を 手伝って、畑の 草むしりを した。…腰に くる）'], [who, 'いやあ 助かった！ これは 少ないが、お小遣いじゃ。'], ['sys', `農作業を 手伝った！ お小遣い 💰${pay}${veg ? '<br>とれたての 野菜（🌿やくそう）も もらった！' : ''}`]]);
+      }],
+      ['やめる', () => {}],
+    ] }]);
+  }
+
   function talkNpc(npc) {
     const s = S();
     Sound.sfx('select');
     G.passTime(5);
     const id = npc.id;
     const who = { name: npc.name, look: npc.look };
+    if (npc.folk && npc.folk.farm) return farmTalk(npc, who);
     if (npc.folk) {
       const firstTime = !friendOf(id);
       meet(id);
@@ -2330,8 +2390,9 @@
   function estateMenu() {
     const town = M.town;
     const isVillage = town.id === 'village';
-    shopScreen(isVillage ? '🏚️ 不動産屋' : '🏢 不動産屋', isVillage ? 'yasuda' : null,
-      isVillage ? '…ああ、いらっしゃい。看板？ 字が 一つ 落ちてるのは 気にしないで。物件は 安いよ。古いけど。' : `${esc(town.name)}の 物件を ご案内します。物価は ${town.price}倍 ですよ。`, () => {
+    const isGenkai = town.id === 'genkai';
+    shopScreen(isGenkai ? '🏡 村長の家' : isVillage ? '🏚️ 不動産屋' : '🏢 不動産屋', isVillage ? 'yasuda' : null,
+      isGenkai ? '区長のシゲ「よう 来た。空き家は 好きに 使いなさい。お代は いらん。…ただ、客は あまり 来んがな。わっはっは」' : isVillage ? '…ああ、いらっしゃい。看板？ 字が 一つ 落ちてるのは 気にしないで。物件は 安いよ。古いけど。' : `${esc(town.name)}の 物件を ご案内します。物価は ${town.price}倍 ですよ。`, () => {
       const s = S();
       const rows = [{ head: `${esc(town.name)}（${esc(town.kind)}）の物件` }];
       if (isVillage && s.evicted) {
@@ -2355,7 +2416,7 @@
           rows.push({ icon: t === 3 ? '🏪' : t === 4 ? '🛏️' : '🏠', name: h.name, desc: `この町には ${(BUILDING[h.where] || {}).label || h.short}が ない。` });
           return;
         }
-        const p = priceOf(h.price);
+        const p = town.freeHome && t === 5 ? 0 : priceOf(h.price); // 限界集落の 空き家は ただ
         const mine = s.home.town === town.id && s.home.tier === t;
         const better = s.home.town !== town.id || t > s.home.tier;
         const cap = Math.max(1, h.cap + town.cap);
@@ -2464,7 +2525,7 @@
     talk([[host, village ? 'あら、いらっしゃい。何に する？' : 'いらっしゃいませ。'], { choices: [
       ...chat,
       [`🍶 一杯 飲む（💰${price}）`, () => drink(host, price)],
-      ['👂 うわさを 聞く', () => { G.passTime(30); talk([[host, village ? 'ここだけの 話よ…' : '…最近 こんな 話を 聞きましたよ。'], [host, G.pick(ST.RUMORS)]]); }],
+      ['👂 うわさを 聞く', () => { G.passTime(30); talk([[host, village ? 'ここだけの 話よ…' : '…最近 こんな 話を 聞きましたよ。'], [host, pickRumor()]]); }],
       ['やめる', () => {}],
     ] }]);
   }
@@ -2485,7 +2546,7 @@
     render0();
     const L = [[host, G.pick(['はい、どうぞ。今日も おつかれさま。', 'ゆっくり していって。', 'ほどほどに ね。'])], ['hero', 'ぷはー…。']];
     L.push(['sys', `${h ? `少し 体の 痛みを 忘れた。（HP +${h}）<br>` : ''}おしゃべりが 止まらない。…気がつくと、${before} だった 時計が <b>${G.clockText()}</b>。`]);
-    L.push([host, G.pick(ST.RUMORS)]);
+    L.push([host, pickRumor()]);
     if (s.drinks >= 3 || G.hourNow() >= 24) {
       L.push(['hero', 'もう 一杯…… あれ…？'], ['sys', '目の前が ぐるぐる 回って、そのまま 眠りこんでしまった。']);
       return talk(L, () => wake('bench', 0.2));
@@ -2595,6 +2656,12 @@
     if (price && s.gold < price) return talk([['sys', 'お金が 足りない…']]);
     s.gold -= price;
     wake(where, where === 'bench' ? 0.2 : 1);
+  }
+
+  // バーの うわさ。ふつうの 噂に、いま 行ける 洞窟（と 次の 洞窟）の ボスの 話を まぜる
+  function pickRumor() {
+    const lore = ST.BOSS_LORE.slice(0, Math.min(ST.BOSS_LORE.length, S().unlocked + 2)).map((l) => l.rumor);
+    return G.pick(ST.RUMORS.concat(lore, lore));
   }
 
   // 外で 寝る日が 続いて いるとき、寝る前に 出す 警告
@@ -2795,6 +2862,18 @@
     for (let i = 0; i < n; i++) {
       const nasty = r() < town.nasty + Math.min(0.15, s.rep / 400);
       const topic = Math.floor(r() * (s.unlocked + 1));
+      if (town.id === 'genkai') {
+        // 限界集落：来るのは 近所の お年寄りだけ
+        const G2 = ST.GENKAI_CUSTOMERS;
+        s.customers.push({
+          name: pk(G2.names),
+          look: { skin: pk(ST.SKIN), hair: pk(['#e8e6ef', '#d8d4e0', '#c8c8d0']), style: pk(['bald', 'bun', 'short']), outfit: pk(ST.OUTFIT), pants: '#6a5a5a', extra: pk(['glasses', 'hat', undefined]) },
+          topic,
+          nasty: false,
+          line: pk(G2.lines),
+        });
+        continue;
+      }
       s.customers.push({
         name: `${pk(ST.CUSTOMER_JOBS)}の${pk(ST.CUSTOMER_NAMES)}`,
         look: { skin: pk(ST.SKIN), hair: pk(ST.HAIR), style: pk(ST.STYLES), outfit: pk(ST.OUTFIT), pants: '#5c5f8f', extra: pk(ST.EXTRAS) },

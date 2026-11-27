@@ -462,6 +462,9 @@
     ice: { floor: '#d8ecf8', floor2: '#cfe6f4', pebble: '#b0d0e8', face: '#8cb8d8', brick: '#6ea0c8', faceL: '#b8dcf0', top: '#5a88b0', topEdge: '#456f98', crystal: '#ffffff', crystalD: '#9ad0f0' },
   };
   const themeOf = () => THEME_OF[D.stage] || 'cave';
+  // 霧（見た ところ しか 見えない）は ギミックとして 一部の 洞窟だけ。ほかは 最初から 全体が 見える
+  const FOG_STAGES = [6, 10, 12]; // かぶと霧の森・わきの霞・はらの底の淵
+  const foggy = () => FOG_STAGES.includes(D.stage);
   function palette(hue) {
     if (THEMES[themeOf()]) return { void: '#16121e', ...THEMES[themeOf()] };
     return {
@@ -673,7 +676,7 @@
     const y0 = Math.max(0, Math.floor(cy / T));
     const x1 = Math.min(W - 1, Math.ceil((cx + cam.vw) / T));
     const y1 = Math.min(H - 1, Math.ceil((cy + cam.vh) / T));
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!seen[idx(x, y)]) ctx.fillRect(x * T - 0.5, y * T - 0.5, T + 1, T + 1);
+    if (foggy()) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!seen[idx(x, y)]) ctx.fillRect(x * T - 0.5, y * T - 0.5, T + 1, T + 1);
     const ck = document.getElementById('clock');
     if (ck) ck.textContent = G.clockText();
   }
@@ -777,7 +780,7 @@
     if (!s.flags.dunTip) {
       s.flags.dunTip = true;
       G.save();
-      Town.talk([['sys', '洞窟の 中は 暗い。歩くと 少しずつ 見えてくる。<br>病魔に 出くわしたら クイズで 戦おう。<br>どこかに 宝箱・休憩所、いちばん 奥に 層の主（ボス）が いる。']]);
+      Town.talk([['sys', '洞窟に 入った。病魔に 出くわしたら クイズで 戦おう。<br>どこかに 宝箱・休憩所、いちばん 奥に 層の主（ボス）が いる。<br>（霧の 深い 洞窟では、歩いた ところしか 見えない）']]);
     }
   }
   window.addEventListener('resize', () => { if (canvas && document.body.contains(canvas)) resize(); });

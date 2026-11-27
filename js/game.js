@@ -1094,7 +1094,7 @@
         sc += idf(t) * Math.min(t.length, 6) * (ansTerms.has(t) ? 2 : 1);
         hit.push(t);
       });
-      return { p: pg.p, sc, hit };
+      return { p: pg.p, b: pg.b || 'まとめ', sc, hit };
     }).filter((x) => x.sc >= 6).sort((a, b) => b.sc - a.sc).slice(0, 3);
     manualCache.set(key, scored);
     return scored;
@@ -1106,7 +1106,7 @@
     modal(
       `<h3>📖 関係の ありそうな ページ</h3>
        <p class="small-note">問題の 言葉が 出てくる ページを 探しました（文字の 読み取りなので、外れも あります）</p>
-       <div class="manual-list">${list.map((x) => `<button class="manual-thumb" data-act="open" data-arg="${x.p}"><img src="img/manual/${x.p}.jpg" alt="" loading="lazy"><small>${Number(x.p.slice(1))}ページ・${x.hit.slice(0, 4).map(esc).join('、')}</small></button>`).join('')}</div>
+       <div class="manual-list">${list.map((x) => `<button class="manual-thumb" data-act="open" data-arg="${x.p}"><img src="img/manual/${x.p}.jpg" alt="" loading="lazy"><small>${esc(x.b)} ${Number(x.p.replace(/\D/g, ''))}ページ・${x.hit.slice(0, 4).map(esc).join('、')}</small></button>`).join('')}</div>
        <button class="btn wide" data-act="close">とじる</button>`,
       {
         open: (pg) => modal(

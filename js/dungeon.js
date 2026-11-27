@@ -715,7 +715,8 @@
 
   // 新しい 探索の 記録
   function newRun(stage) {
-    return { stage, dun: true, seed: (Math.random() * 2 ** 31) >>> 0, pos: null, seen: '', opened: [], beaten: [], used: [], phoenixUsed: false };
+    // 地図は 洞窟ごとに 固定（入るたびに 変わらない）。同じ 洞窟は いつも 同じ 形・同じ 物の 配置
+    return { stage, dun: true, seed: Chara.hash('6sq-dungeon-' + stage) >>> 0, pos: null, seen: '', opened: [], beaten: [], used: [], phoenixUsed: false };
   }
 
   function enter() {

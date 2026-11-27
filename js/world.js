@@ -90,6 +90,7 @@
   let last = 0;
   let P = null;
   let busy = false;
+  DBG.probe(() => (busy ? 'フィールドbusy' : ''));
   let steps = 0; // 最後の戦闘からの歩数
   let carDist = 0;
   let warned = false;
@@ -387,11 +388,11 @@
     return { cx, cy, vw: r.width, vh: r.height };
   }
 
-  function render(now) {
+  function drawFrame(now) {
     if (!canvas || !document.body.contains(canvas)) { raf = 0; return; }
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
-    if (!busy) updatePlayer(dt);
+    if (!busy && !DBG.dialogOpen()) updatePlayer(dt); // 会話の 箱が 開いて いる 間は 歩かない（歩いて 遭遇すると 会話が 戦闘の 上に 残る）
     const dpr = canvas.width / canvas.getBoundingClientRect().width;
     const cam = camera();
     const { vw, vh } = cam;
@@ -416,6 +417,12 @@
     if (col) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = col; ctx.fillRect(0, 0, canvas.width, canvas.height); }
     const ck = document.getElementById('clock');
     if (ck) ck.textContent = G.clockText();
+  }
+
+  // 1フレームで 例外が 出ても 止めない（止めると 画面が 固まって 動けなくなる）。原因は 不具合の 記録に 残る
+  function render(now) {
+    if (!canvas || !document.body.contains(canvas)) { raf = 0; return; }
+    try { drawFrame(now); } catch (e) { DBG.frameError('フィールド', e); }
     raf = requestAnimationFrame(render);
   }
 

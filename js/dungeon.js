@@ -153,6 +153,7 @@
   let last = 0;
   let P = null;
   let busy = false;
+  DBG.probe(() => (busy ? '洞窟busy' : ''));
   let steps = 0;
   let seen = null;
 
@@ -470,11 +471,11 @@
     return { cx, cy, vw: r.width, vh: r.height };
   }
 
-  function render(now) {
+  function drawFrame(now) {
     if (!canvas || !document.body.contains(canvas)) { raf = 0; return; }
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
-    if (!busy) updatePlayer(dt);
+    if (!busy && !DBG.dialogOpen()) updatePlayer(dt);
     const dpr = canvas.width / canvas.getBoundingClientRect().width;
     const cam = camera();
     const cx = Math.round(cam.cx * dpr) / dpr;
@@ -517,6 +518,12 @@
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!seen[idx(x, y)]) ctx.fillRect(x * T - 0.5, y * T - 0.5, T + 1, T + 1);
     const ck = document.getElementById('clock');
     if (ck) ck.textContent = G.clockText();
+  }
+
+  // 1フレームで 例外が 出ても 止めない（止めると 画面が 固まって 動けなくなる）。原因は 不具合の 記録に 残る
+  function render(now) {
+    if (!canvas || !document.body.contains(canvas)) { raf = 0; return; }
+    try { drawFrame(now); } catch (e) { DBG.frameError('洞窟', e); }
     raf = requestAnimationFrame(render);
   }
 

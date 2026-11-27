@@ -16,6 +16,41 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script>
+    // 不具合の 記録：直近の 出来事を 50件 ためて、ブラウザにも 残す（固まって 読みこみ直しても「前回の 記録」で 見える）
+    // 設定 →「不具合の 記録」で 見られる。固まった 原因を 後から 調べるための もの
+    window.DBG = (function () {
+      var KEY = '6sq_dbg', rows = [], prev = [], seen = {}, probes = [], lastState = '';
+      try { prev = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {} }
+      function log(kind, msg) {
+        var d = new Date();
+        rows.push(pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + ' ' + kind + ' ' + String(msg).slice(0, 160));
+        if (rows.length > 50) rows.shift();
+        save();
+      }
+      // 描画ループで 例外が 出ても 止めない。同じ エラーは 1回だけ 記録して 画面にも 出す
+      function frameError(tag, e) {
+        var m = tag + ': ' + (e && e.message || e);
+        if (seen[m]) return;
+        seen[m] = 1;
+        log('err', m + ' ' + String(e && e.stack || '').split('\n').slice(1, 3).join(' | '));
+        setTimeout(function () { throw e; }, 0);
+      }
+      // 2秒ごとに「いま どの 画面か」を 見て、変わっていたら 記録（固まったとき、何が 立っていたか 分かる）
+      setInterval(function () {
+        var st = probes.map(function (f) { try { return f(); } catch (e) { return '?'; } }).filter(Boolean).join(' ');
+        var dlg = document.getElementById('dialog'), mod = document.getElementById('modal');
+        st += (dlg && dlg.classList.contains('show') ? ' 会話の箱' : '') + (mod && mod.classList.contains('show') ? ' モーダル' : '');
+        if (st !== lastState) { lastState = st; log('状態', st); }
+      }, 2000);
+      return {
+        log: log, frameError: frameError,
+        dialogOpen: function () { var d = document.getElementById('dialog'); return !!(d && d.classList.contains('show')); },
+        probe: function (f) { probes.push(f); },
+        text: function () { return '【今回】\n' + (rows.join('\n') || '（なし）') + '\n\n【前回】\n' + (prev.join('\n') || '（なし）') + '\n\n' + navigator.userAgent; },
+      };
+    })();
     // 診断用：エラーが 起きたら 画面に 出し、PC のサーバーにも 知らせる（serve.log に 残る）
     (function () {
       function report(kind, msg) {
@@ -24,6 +59,7 @@
       }
       function show(msg) {
         report('err', msg);
+        DBG.log('err', msg);
         var d = document.getElementById('boot-err');
         if (!d) {
           d = document.createElement('div');

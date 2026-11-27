@@ -139,6 +139,9 @@
 
   // ---------- 仲良くなるまでの会話 ----------
   // 話した日数（1日1回まで数える）＝なかよし度。0 から順に話す。最後まで行ったら CHATTER から。
+  // INTRO のうち「このあと 依頼を 切り出す」前ふりの 行（0 から数える）。出せる 依頼が 無いときは その 行を 飛ばす
+  // （先に 依頼を 受けて いると、前ふりだけ 言って 話が 終わって しまう）
+  const INTRO_ASK = { misaki: 2 };
   const INTRO = {
     takumi: ['…あ、どうも。（本から 目を 上げない）', 'この町の 図書室、本が 少ないんですよね。', '…ミサキさんって、知ってますか。花屋の。…いえ、なんでも ないです。'],
     misaki: ['いらっしゃい… あ、お客さんじゃ ないですね。ミサキです。', 'うちは 母と 二人で 花屋を やってるんです。', '…あの、ちょっと 相談しても いいですか。'],
@@ -331,19 +334,19 @@
       guests: [
         { name: '札を 貼った ヨネさん', x: 8, y: 8, dir: 'up', look: { fuda: true, skin: '#f6dcc6', hair: '#d8d4e0', style: 'bun', outfit: '#a89ab8', pants: '#5a4a6a' },
           lines: ['先生に「札を はがしなさい」って 言われたの。', '…はがしたら 痛いでしょう？ 痛いのは もう いやなのよ。', 'でもね、最近 歩けないの。痛くないのに。…へんよね。'] },
-        { name: '付き添いの カナエ', x: 10, y: 8, dir: 'up', look: { skin: '#fde8d7', hair: '#5a3a2a', style: 'long', outfit: '#c8a8a0', pants: '#5a4a4a' },
+        { name: '付き添いの カナエ', x: 10, y: 6, dir: 'left', look: { skin: '#fde8d7', hair: '#5a3a2a', style: 'long', outfit: '#c8a8a0', pants: '#5a4a4a' },
           lines: ['父の 付き添いです。札を 貼ってから、寝たきりに なって しまって。', '「痛くない、ありがたい」って 父は 言うんです。…でも 孫の 顔を 見ても、もう 笑わないの。'] },
-        { name: '腰を 痛めた 大工の ゴロウ', x: 12, y: 8, dir: 'left', look: { skin: '#e6b48f', hair: '#3a3a3a', style: 'short', outfit: '#6a8aa8', pants: '#3a3a4a', extra: 'bandana', extraColor: '#e8e0d0' },
+        { name: '腰を 痛めた 大工の ゴロウ', x: 12, y: 6, dir: 'left', look: { skin: '#e6b48f', hair: '#3a3a3a', style: 'short', outfit: '#6a8aa8', pants: '#3a3a4a', extra: 'bandana', extraColor: '#e8e0d0' },
           lines: ['屋根から 落ちてな！ わっはっは、腰は 痛えが 骨は 丈夫だ。', '札？ いらねえよ。痛えから 無茶しねえで 済むんだ。'] },
       ],
     },
     onsen: {
       guests: [
-        { name: '湯に つかる タツじいさん', x: 9, y: 3, bath: true, look: { fuda: true, skin: '#f3cfae', hair: '#e8e6ef', style: 'bald', outfit: '#f3cfae', pants: '#3a3a4a' },
+        { name: '湯に つかる タツじいさん', x: 9, y: 4, bath: true, look: { fuda: true, skin: '#f3cfae', hair: '#e8e6ef', style: 'bald', outfit: '#f3cfae', pants: '#3a3a4a' },
           lines: ['ふう〜… 極楽 極楽。', '札を 貼っとるから、熱さが ようわからん。…この前、のぼせて 運ばれた 人が おったそうじゃ。', 'まあ、痛くないのが いちばんじゃ。…いちばん、なんじゃろうな。'] },
-        { name: '観光客の ミホ', x: 11, y: 3, bath: true, look: { skin: '#fde8d7', hair: '#c06a4a', style: 'bun', outfit: '#fde8d7', pants: '#3a3a4a', eye: 'smile' },
+        { name: '観光客の ミホ', x: 11, y: 4, bath: true, look: { skin: '#fde8d7', hair: '#c06a4a', style: 'bun', outfit: '#fde8d7', pants: '#3a3a4a', eye: 'smile' },
           lines: ['ここの お湯、肩こりに 効くんですって！ 王都から 来ちゃった。', '温泉って、体が ぽかぽかして、また 歩きたく なるのよね。'] },
-        { name: '湯上がりの カズオ', x: 6, y: 8, dir: 'up', look: { skin: '#eec39e', hair: '#5a5a5a', style: 'short', outfit: '#6a7aa8', pants: '#3a3a5a' },
+        { name: '湯上がりの カズオ', x: 10, y: 7, dir: 'down', look: { skin: '#eec39e', hair: '#5a5a5a', style: 'short', outfit: '#6a7aa8', pants: '#3a3a5a' },
           lines: ['風呂上がりは 牛乳！ 腰に 手を 当てて 飲むのが 作法だ。', '毎日 来てるよ。ひざが 痛くてな。…お湯で あっためると 少し 楽に なる。札より こっちが いい。'] },
       ],
     },
@@ -397,7 +400,7 @@
         lines: ['ここの 枝豆は 村一番だ。…いや、村に 一軒しか ないけどな。', 'ママ、もう一杯！ …え、ツケが たまってる？ 来月 払うって。', '若いの、飲みすぎるなよ。おれみたいに なるぞ。わはは。'] },
       { name: '常連の マキ', x: 6, y: 5, dir: 'up', look: { skin: '#f6dcc6', hair: '#8a4a3a', style: 'bun', outfit: '#c86a80', pants: '#5a4a5a', eye: 'smile' },
         lines: ['あら、若い子が 来るなんて 珍しい。ママ、この子に なにか 出してあげて。', 'うちの 旦那？ 家で テレビ 見てるわよ。平和が いちばん。', 'ハルさんの 子でしょ。目元が そっくり。'] },
-      { name: '歌好きの ヨシオ', x: 8, y: 4, dir: 'down', look: { skin: '#f3cfae', hair: '#5a5a5a', style: 'short', outfit: '#d8a040', pants: '#4a4a3a', extra: 'glasses' },
+      { name: '歌好きの ヨシオ', x: 3, y: 6, dir: 'up', look: { skin: '#f3cfae', hair: '#5a5a5a', style: 'short', outfit: '#d8a040', pants: '#4a4a3a', extra: 'glasses' },
         lines: ['♪ テノヒラの～ 夕焼け～ ♪ …おっ、聞いてたか！', '次の 曲は 失恋ソングだ。泣くなよ。', 'この マイク、ママが 王都で 買ってきたんだ。音が いいだろ。'] },
     ],
     // ほかの 町の バー
@@ -1103,7 +1106,7 @@
   ];
 
   window.STORY = {
-    LOOKS, NAMES, FOLLOW, NPC_WHEN, RELAPSE, AFTER, KOBAN, MUTSU, YUBI_ROOMS, REST_FOLKS, TV_SHOWS, MAIL, BAR_GUESTS, ARRIVAL, LAYER_CLEAR, FINAL_PRE, FINAL_POST, HOME_BOOKS, INTRO, CHATTER, PATIENTS, MOM, MOM_HOSPITAL, RENT, EVICTION, EVICTION_PHONE, SHISHO_INTRO, HOURS, HOURS_VILLAGE, CHAPTERS, ENDING, HOMES, GEAR, FLAWS, QUESTS,
+    LOOKS, NAMES, FOLLOW, NPC_WHEN, RELAPSE, AFTER, KOBAN, MUTSU, YUBI_ROOMS, REST_FOLKS, TV_SHOWS, MAIL, BAR_GUESTS, ARRIVAL, LAYER_CLEAR, FINAL_PRE, FINAL_POST, HOME_BOOKS, INTRO, INTRO_ASK, CHATTER, PATIENTS, MOM, MOM_HOSPITAL, RENT, EVICTION, EVICTION_PHONE, SHISHO_INTRO, HOURS, HOURS_VILLAGE, CHAPTERS, ENDING, HOMES, GEAR, FLAWS, QUESTS,
     FOLKS, RUMORS, BOOKS, TOWNS, WORLD, CUSTOMER_NAMES, CUSTOMER_JOBS, NASTY_LINES, NICE_LINES,
     SKIN, HAIR, OUTFIT, STYLES, EXTRAS, AGENCY, PARTNERS, DATE_SPOTS,
   };

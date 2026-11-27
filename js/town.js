@@ -213,6 +213,8 @@
   let raf = 0;
   let last = 0;
   let busy = false; // 会話中・メニュー中は歩かない
+  let busySince = 0; // 見張り用（render）
+  DBG.probe(() => (busy ? '町busy' : ''));
   let lastSpot = null;
 
   const solidAt = (x, y) => {
@@ -346,24 +348,32 @@
   }
 
   // 母さんの家（買った 素材で）。和室：母さんの ふとん・自分の ふとん・ちゃぶ台・台所・たんす・本棚・古い 施術ベッド
+  // 12×9。家具は 壁ぞいに 寄せ、ちゃぶ台の まわりを ぐるっと 歩ける（前は 10×8 に 13個 つめて 入り組んでいた）。
+  // tools/check_rooms.mjs で 全部の 家具・人に 手が 届くことを 確かめる
+  //   y2  母 母 . 本 本 箪 テ 炉 流 冷       奥の 壁：母さんの ふとん／本棚・たんす・テレビ・台所
+  //   y3  母 母 . . . . . . . .
+  //   y4  . . . 卓 卓 . . . . .
+  //   y5  施 施 . 卓 卓 . . . 私 私
+  //   y6  施 施 . . . . . . 私 私
+  //   y7  . . . . . 入 . . . 盆       入＝出口の 前
   function artMomRoom(s) {
     const momHere = s.mom === 'home';
     return {
-      name: 'わが家', atlas: true, wallArt: 'wall_cream', floorArt: 'tatami2',
+      name: 'わが家', atlas: true, wallArt: 'wall_cream', floorArt: 'tatami2', size: [12, 9],
       items: [
         it('window', 1, 0, 1, 2, { img: 'shoji', walk: true }),
-        it('photo', 2, 0, 1, 2, { img: 'frame', walk: true, act: 'photo', dy: -8 }),
-        it('shelf', 3, 2, 2, 1, { img: 'bookshelf', act: 'homeShelf' }),
-        it('shelf', 5, 2, 1, 1, { img: 'tansu', act: 'tansu' }),
-        it('kitchen', 6, 2, 1, 1, { img: 'stove', act: 'kitchen' }),
-        it('kitchen', 7, 2, 1, 1, { img: 'sink', act: 'kitchen' }),
-        it('kitchen', 8, 2, 1, 1, { img: 'fridge', act: 'fridge' }),
+        it('photo', 3, 0, 1, 2, { img: 'frame', walk: true, act: 'photo', dy: -8 }),
+        it('shelf', 4, 2, 2, 1, { img: 'bookshelf', act: 'homeShelf' }),
+        it('shelf', 6, 2, 1, 1, { img: 'tansu', act: 'tansu' }),
+        it('tv', 7, 2, 1, 1, { img: 'tv', act: 'tv' }),
+        it('kitchen', 8, 2, 1, 1, { img: 'stove', act: 'kitchen' }),
+        it('kitchen', 9, 2, 1, 1, { img: 'sink', act: 'kitchen' }),
+        it('kitchen', 10, 2, 1, 1, { img: 'fridge', act: 'fridge' }),
         it('bed', 1, 2, 2, 2, { img: 'futon_mom', look: momHere ? ST.LOOKS.mom : null, host: momHere ? 'mom' : null }),
-        it('table', 3, 4, 2, 2, { img: 'chabudai', act: 'chabudai' }),
-        it('tv', 5, 4, 1, 1, { img: 'tv', act: 'tv' }),
-        it('futon', 7, 4, 2, 2, { img: 'futon_me', act: 'futon' }),
+        it('table', 4, 4, 2, 2, { img: 'chabudai', act: 'chabudai' }),
+        it('futon', 9, 5, 2, 2, { img: 'futon_me', act: 'futon' }),
         it('oldtbed', 1, 5, 2, 2, { img: 'oldtbed', act: 'oldtbed' }),
-        it('plant', 6, 6, 1, 1, { img: 'bonsai' }),
+        it('plant', 10, 7, 1, 1, { img: 'bonsai' }),
       ],
       hosts: [], start: { x: 3, y: 3, dir: 'left' },
     };
@@ -1023,8 +1033,23 @@
 
   // ================= 住民 =================
   function npcLook(id) { return ST.LOOKS[id]; }
+  // 田舎の 村では 夜（21時〜6時）は みんな 家で 寝ている。外に いるのは つきまとう人と 猫だけ（スナックの 客は 店の 中）
+  const stayOutAtNight = (id) => !!ST.FOLLOW[id] || id === 'mike';
+  const ruralNight = (town) => {
+    if (!town || town.theme !== 'rural') return false;
+    const h = G.hourNow() % 24;
+    return h >= 21 || h < 6;
+  };
+  let npcNight = null; // 今の 住民が「夜の 顔ぶれ」か
+  // 時刻が 夜に なった／朝に なったら 住民を 出し直す（歩いている 最中でも）
+  function syncNight() {
+    if (!M || M.room || !M.town || ruralNight(M.town) === npcNight) return;
+    spawnNpcs(M.town);
+    NPCS = NPCS.filter((n) => !(n.x === P.x && n.y === P.y));
+  }
   function spawnNpcs(town) {
     NPCS = [];
+    npcNight = ruralNight(town);
     const free = [];
     for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
       const c = M.grid[y][x];
@@ -1043,9 +1068,10 @@
     (town.npcs || []).forEach((id) => {
       if (followAway(id)) return; // 注意された つきまとう人は しばらく 来ない
       if (ST.NPC_WHEN[id] && !ST.NPC_WHEN[id](S())) return;
+      if (npcNight && !stayOutAtNight(id)) return;
       put({ id, name: ST.NAMES[id], look: ST.LOOKS[id], story: true }, npcAt[id]);
     });
-    (ST.FOLKS[town.id] || []).forEach((f, i) => put({ id: `${town.id}_folk${i}`, name: f.name, look: f.look, story: false, folk: f }, f.at));
+    if (!npcNight) (ST.FOLKS[town.id] || []).forEach((f, i) => put({ id: `${town.id}_folk${i}`, name: f.name, look: f.look, story: false, folk: f }, f.at));
   }
 
   function updateNpcs(dt) {
@@ -1577,11 +1603,17 @@
     return { cx, cy, vw, vh };
   }
 
-  function render(now) {
+  function drawFrame(now) {
     if (!canvas || !document.body.contains(canvas)) { raf = 0; return; }
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
+    // 見張り：会話の箱が 出て いないのに busy が 3秒 続いたら 解く（会話の 途中で 例外が 出て 立ちっぱなしに なった とき）
+    if (busy && !DBG.dialogOpen()) {
+      if (!busySince) busySince = now;
+      else if (now - busySince > 3000) { busy = false; busySince = 0; DBG.log('見張り', 'busy を 解いた（町）'); }
+    } else busySince = 0;
     if (!busy) updatePlayer(dt);
+    syncNight();
     updateNpcs(dt);
     const dpr = canvas.width / canvas.getBoundingClientRect().width;
     const cam = camera();
@@ -1616,6 +1648,12 @@
     if (!M.room) tint(ctx, canvas.width, canvas.height);
     const ck = document.getElementById('clock');
     if (ck) ck.textContent = G.clockText();
+  }
+
+  // 1フレームで 例外が 出ても 止めない（止めると 画面が 固まって 動けなくなる）。原因は 不具合の 記録に 残る
+  function render(now) {
+    if (!canvas || !document.body.contains(canvas)) { raf = 0; return; }
+    try { drawFrame(now); } catch (e) { DBG.frameError('町', e); }
     raf = requestAnimationFrame(render);
   }
 
@@ -1722,6 +1760,7 @@
   // lines: [ [who, text, mood?] | { choices: [[label, fn], ...] } | { fn } ]
   function talk(lines, done) {
     busy = true;
+    DBG.log('会話', String((lines[0] && lines[0][1]) || (lines[0] && lines[0].choices ? '選択肢' : '')).replace(/<[^>]+>/g, '').slice(0, 24));
     const box = document.getElementById('dialog');
     let i = 0;
     // A ボタンを 押した 指を はなした ときの クリックが 会話の 枠に 落ちて、すぐ 閉じてしまう。
@@ -1738,6 +1777,15 @@
       if (done) done();
     };
     const show = () => {
+      try { showLine(); } catch (e) {
+        // 会話の 途中で 例外が 出たら、会話を 打ち切って 動けるように 戻す（busy が 立ちっぱなしだと 固まる）
+        DBG.frameError('会話', e);
+        DBG.log('err', '会話を 打ち切った：' + (lines[i] && lines[i].choices ? '選択肢' : (lines[i] && lines[i].fn ? 'fn' : '文')));
+        box.classList.remove('show'); box.innerHTML = ''; box.onclick = null; box.onpointerdown = null;
+        busy = false;
+      }
+    };
+    const showLine = () => {
       while (i < lines.length && lines[i].fn) { lines[i].fn(); i++; }
       if (i >= lines.length) return finish();
       const ln = lines[i];
@@ -1903,10 +1951,12 @@
       ] }]);
     }
     const first = meet(id);
-    // 3. 仲良くなるまでの会話（1日1つずつ進む）
+    // 3. 仲良くなるまでの会話（1日1つずつ進む）。依頼の 前ふりの 行は、出せる 依頼が あるときだけ
     const intro = ST.INTRO[id] || [];
     const f = friendOf(id);
-    if (first && f <= intro.length) L.push([id, intro[f - 1]]);
+    const newQ = questsOf(id).find((q) => canOffer(q) && s.declined[q.id] !== s.day);
+    const isLead = (i) => ST.INTRO_ASK && ST.INTRO_ASK[id] === i;
+    if (first && f <= intro.length && !(isLead(f - 1) && !newQ)) L.push([id, intro[f - 1]]);
     // 4. 今の痛み（ヒント）。少し打ち解けてから話してくれる
     const pain = patientStages(id).find((i) => !s.cleared.includes(i) && i <= s.unlocked);
     if (pain !== undefined && f >= 2) {
@@ -1914,7 +1964,6 @@
       L.push(['sys', `（「${esc(G.STAGES[pain].place)}」の 奥の 病魔を はらえば 治りそうだ）`]);
     }
     // 5. 依頼（仲良くなってから。理由を話して、受けるか選べる）
-    const newQ = questsOf(id).find((q) => canOffer(q) && s.declined[q.id] !== s.day);
     if (newQ) {
       newQ.ask.forEach((t) => L.push([id, t]));
       L.push({ choices: [
@@ -1929,7 +1978,7 @@
       if (act) {
         const [a, b] = qprog(act);
         L.push([id, `「${act.title}」、いま ${Math.min(a, b)} / ${b} なんだね。無理しないでね。`]);
-      } else if (f <= intro.length) L.push([id, intro[Math.max(0, f - 1)]]);
+      } else if (f <= intro.length && !isLead(Math.max(0, f - 1))) L.push([id, intro[Math.max(0, f - 1)]]);
       else L.push([id, G.pick(ST.CHATTER[id] || ['…'])]);
     }
     talk(L);
@@ -1971,8 +2020,10 @@
     G = window.G;
     const s = S();
     const town = townDef(s.town);
+    DBG.log('町', town.id + (opts.room ? ' 部屋:' + opts.room : '') + (opts.fresh ? ' fresh' : ''));
     // 外へ 出る／眠って 起きる ときは 部屋から 町の 地図に 戻しておく
-    if (M && M.room && (opts.at || opts.fresh || opts.room)) { useMap(outside.M); NPCS = outside.NPCS; outside = null; }
+    if (M && M.room && !outside) { DBG.log('err', '部屋の 外の 地図が 無い → 町を 作り直す'); M = null; }
+    if (M && M.room && outside && (opts.at || opts.fresh || opts.room)) { useMap(outside.M); NPCS = outside.NPCS; outside = null; }
     if (!M || M.town.id !== town.id) {
       useMap(makeTown(town));
       staticLayer = null;
@@ -2254,8 +2305,9 @@
       }
       [3, 4, 5].forEach((t) => {
         const h = ST.HOMES[t];
-        if (t === 4 && !town.buildings.includes('inn')) {
-          rows.push({ icon: '🛏️', name: h.name, desc: 'この町には 宿屋が ない。' });
+        // その町に 開く 場所の 建物が 無い 住まいは 売らない（買っても 客が 診られない）
+        if (!town.buildings.includes(h.where)) {
+          rows.push({ icon: t === 3 ? '🏪' : t === 4 ? '🛏️' : '🏠', name: h.name, desc: `この町には ${(BUILDING[h.where] || {}).label || h.short}が ない。` });
           return;
         }
         const p = priceOf(h.price);
@@ -2889,6 +2941,9 @@
   window.Town = { enter, talk, wake };
   // 動作確認用
   window.Town.__debug = {
+    // tools/check_rooms.mjs が 部屋の 通れる・話しかけられるを 調べる のに 使う
+    estateMenu, roomDef, makeRoom, hostNpc, roomGeom: () => ({ OX, OY, RW, RH, EXIT }),
+    prepareRooms: (id) => { G = window.G; W = 24; H = 18; M = { town: townDef(id), grid: [], blds: [] }; },
     get M() { return M; }, get P() { return P; }, get NPCS() { return NPCS; },
     building: (type) => enterBuilding(M.blds.find((b) => b.type === type)),
     homeMenu, sleep, clinicScreen, momMenu, hospitalMenu, evictNow, enterRoom, exitRoom, get inside() { return M && M.room ? M.room.type : null; }, agencyMenu, talkNpc: (id) => talkNpc(NPCS.find((n) => n.id === id)),

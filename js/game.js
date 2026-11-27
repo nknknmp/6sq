@@ -322,6 +322,10 @@
   let modalHandlers = {};
   function view(html, hs = {}) {
     closeModal();
+    DBG.log('画面', html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 20));
+    // 前の 画面の 会話の 箱が 残って、戦闘など 別の 画面の 上から 押せて しまう のを 防ぐ
+    const dlg = document.getElementById('dialog');
+    if (dlg) { dlg.classList.remove('show'); dlg.innerHTML = ''; dlg.onclick = null; dlg.onpointerdown = null; }
     $app.innerHTML = html;
     $app.scrollTop = 0;
     handlers = hs;
@@ -669,6 +673,26 @@
     );
   }
 
+  // 固まったり おかしく なったとき：直近の 出来事（今回と前回）を 見せて、コピーできる ように する
+  function screenDebugLog() {
+    modal(
+      `<h3>🛠 不具合の記録</h3>
+       <p class="small-note">固まったり おかしく なったら、ここを 開いて コピーし、そのまま 送って ください（個人情報は 入りません）。<br>
+       「前回」は ページを 読みこみ直す 前の 分です。</p>
+       <textarea class="save-code" readonly>${esc(DBG.text())}</textarea>
+       <button class="btn primary wide" data-act="copy">📋 コピーする</button>
+       <button class="btn wide ghost" data-act="back">もどる</button>`,
+      {
+        copy: async (a, el) => {
+          const ta = document.querySelector('.save-code');
+          try { await navigator.clipboard.writeText(DBG.text()); } catch (e) { ta.select(); document.execCommand('copy'); }
+          el.textContent = '✅ コピーしました';
+        },
+        back: screenOptions,
+      }
+    );
+  }
+
   function screenOptions() {
     modal(
       `<h3>せってい</h3>
@@ -676,6 +700,7 @@
        <button class="btn wide" data-act="auto">正解したとき：${S.opt.autoNext ? '自動で次へ' : 'タップで次へ'}</button>
        <button class="btn wide" data-act="timer">⏱ 戦闘の 制限時間：${S.opt.timer === false ? 'OFF（まちがえた ときだけ 攻撃される）' : 'ON'}</button>
        <button class="btn wide" data-act="title">タイトルへ</button>
+       <button class="btn wide" data-act="dbg">🛠 不具合の記録（固まったとき）</button>
        <button class="btn wide danger" data-act="reset">記録をすべて消す</button>
        <button class="btn wide ghost" data-act="close">とじる</button>`,
       {
@@ -683,6 +708,7 @@
         auto: () => { S.opt.autoNext = !S.opt.autoNext; save(); screenOptions(); },
         timer: () => { S.opt.timer = S.opt.timer === false; save(); screenOptions(); },
         title: () => { save(); screenTitle(); },
+        dbg: screenDebugLog,
         reset: () =>
           modal(
             `<p>レベル・お守り・復習の書など、すべての記録が消えます。<br>元には戻せません。</p>
@@ -1719,5 +1745,6 @@
   screenTitle();
 
   // テスト用に一部を外へ出す
+  DBG.probe(() => (S ? `${S.where}/${S.town}/${S.day}日目 ${Math.floor((S.min || 0) / 60)}時` : 'タイトル'));
   window.__6sq = { get S() { return S; }, get B() { return B; }, pickQuestion, makeEnemy, STAGES, ALLQ };
 })();

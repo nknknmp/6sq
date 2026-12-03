@@ -25,12 +25,18 @@
   function flush(done) {
     if (!canSend()) return;
     list().filter((m) => !m.sent && !busy[m.at]).forEach((m) => {
-      busy[m.at] = true;
       const data = new URLSearchParams();
       data.append(ENTRY, body(m));
+      const mark = () => keep(list().map((x) => (x.at === m.at ? Object.assign({}, x, { sent: true }) : x)));
+      // ブラウザに 送信を あずける（すぐ ページを 閉じても 送られる）。あずけた 時点で「送信ずみ」に する。
+      // fetch だけだと、送り終わる 前に 閉じたり 開き直したり すると「未送信」の まま 残り、次に 開いた ときに 二重に 届いた（2026-12-04）
+      let queued = false;
+      try { queued = navigator.onLine !== false && !!navigator.sendBeacon && navigator.sendBeacon(FORM, data); } catch (e) {}
+      if (queued) { mark(); if (done) done(); return; }
+      busy[m.at] = true;
       fetch(FORM, { method: 'POST', mode: 'no-cors', body: data }).then(() => {
         delete busy[m.at];
-        keep(list().map((x) => (x.at === m.at ? Object.assign({}, x, { sent: true }) : x)));
+        mark();
         if (done) done();
       }, () => { delete busy[m.at]; }); // 圏外などは 次に 開いたときや 次の 保存で もう一度
     });

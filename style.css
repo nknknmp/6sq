@@ -487,3 +487,8 @@ body.memo-open #memo-fab { display: none; }
 .memoitem small { display: block; font-size: 11px; color: var(--muted); }
 .memo-text { white-space: pre-wrap; margin: 4px 0; }
 .memoitem .btn.small { margin-top: 4px; }
+#memo-fab { overflow: visible; }
+.memo-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--ok); color: var(--ink); border: 2px solid var(--line); font-size: 11px; line-height: 14px; font-family: var(--font); }
+.memoitem.fixed { background: #eefaf2; }
+.fix-tag { display: block; font-size: 13px; color: #2a7a4a; font-weight: normal; }
+.fix-what { font-size: 12px; color: #2a7a4a; margin: 2px 0 4px; }

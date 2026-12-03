@@ -9,7 +9,7 @@
   const list = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
   const keep = (a) => { try { localStorage.setItem(KEY, JSON.stringify(a)); return true; } catch (e) { return false; } };
   const add = (where, text) => keep(list().concat([{ at: Date.now(), where: where, text: text }]));
-  const remove = (at) => keep(list().filter((m) => m.at !== at));
+  const remove = (at) => { const r = keep(list().filter((m) => m.at !== at)); syncFab(); return r; };
   const stamp = (t) => { const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); };
   const asText = () => '六層クエスト メモ\n\n' + list().map((m, i) => (i + 1) + '. ' + stamp(m.at) + '\n場面: ' + m.where + '\nメモ: ' + m.text).join('\n\n');
 
@@ -100,19 +100,27 @@
     return done;
   }
 
+  // ---------- 直した メモ（js/fixed.js） ----------
+  const fixOf = (m) => (window.FIXED || []).find((f) => f.at === stamp(m.at));
+  const fixedCount = () => list().filter(fixOf).length;
+
   // ---------- 画面右の 📝 ボタン ----------
   const fabOn = () => { try { return localStorage.getItem(FAB_KEY) !== '0'; } catch (e) { return true; } };
   function syncFab() {
     let b = document.getElementById('memo-fab');
     if (!fabOn()) { if (b) b.remove(); return; }
-    if (b) return;
-    b = document.createElement('button');
-    b.id = 'memo-fab';
-    b.textContent = '📝';
-    b.title = 'メモを 書く';
-    b.addEventListener('pointerdown', (e) => e.stopPropagation());
-    b.addEventListener('click', (e) => { e.stopPropagation(); open(); });
-    document.body.appendChild(b);
+    if (!b) {
+      b = document.createElement('button');
+      b.id = 'memo-fab';
+      b.title = 'メモを 書く';
+      b.addEventListener('pointerdown', (e) => e.stopPropagation());
+      b.addEventListener('click', (e) => { e.stopPropagation(); open(); });
+      document.body.appendChild(b);
+    }
+    // 直した メモが あれば 数を 出す（見てもらう ため）
+    const n = fixedCount();
+    b.innerHTML = '📝' + (n ? '<span class="memo-badge">' + n + '</span>' : '');
+    b.title = n ? '直した メモが ' + n + '件 あります（⚙ →「📝 メモ」）' : 'メモを 書く';
   }
   function setFab(on) { try { localStorage.setItem(FAB_KEY, on ? '1' : '0'); } catch (e) {} syncFab(); }
 
@@ -120,5 +128,5 @@
   if (document.body) syncFab(); else document.addEventListener('DOMContentLoaded', syncFab);
   flush();
 
-  window.Memo = { list: list, add: add, remove: remove, open: open, asText: asText, copy: copy, stamp: stamp, flush: flush, canSend: canSend, where: where, fabOn: fabOn, setFab: setFab };
+  window.Memo = { list: list, add: add, remove: remove, open: open, asText: asText, copy: copy, stamp: stamp, flush: flush, canSend: canSend, where: where, fabOn: fabOn, setFab: setFab, fixOf: fixOf, fixedCount: fixedCount };
 })();

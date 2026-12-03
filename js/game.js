@@ -768,6 +768,7 @@
   function screenMemos() {
     const all = Memo.list();
     const unsent = Memo.canSend() && all.some((m) => !m.sent);
+    const fixedN = Memo.fixedCount();
     modal(
       `<h3>📝 メモ</h3>
        <p class="small-note">直してほしい 所を 書いて おく 場所です。場面は 自動で 付きます。${Memo.canSend() ? '保存すると 作者に 届きます。' : 'この 端末に 残ります。'}</p>
@@ -775,16 +776,19 @@
        ${unsent ? '<button class="btn wide" data-act="send">未送信を 送る</button>' : ''}
        ${all.length ? `<button class="btn wide" data-act="copy">📋 全部 コピーする</button>
        <textarea class="save-code" readonly>${esc(Memo.asText())}</textarea>` : '<p class="small-note">まだ ありません。</p>'}
-       <div class="memo-list">${all.slice().reverse().map((m) => `<div class="memoitem">
+       ${fixedN ? `<p class="small-note">✅ 直した メモが ${fixedN}件 あります。遊んで 確かめたら「確認OK」で 消して ください。</p>` : ''}
+       <div class="memo-list">${all.slice().reverse().sort((a, b) => (Memo.fixOf(b) ? 1 : 0) - (Memo.fixOf(a) ? 1 : 0)).map((m) => { const f = Memo.fixOf(m); return `<div class="memoitem${f ? ' fixed' : ''}">
+         ${f ? `<b class="fix-tag">${f.left ? `🔧 一部 修正（残り：${esc(f.left)}）` : '✅ 修正済み'}</b><div class="fix-what">→ ${esc(f.what)}</div>` : ''}
          <small>${m.sent ? '✓ 送信ずみ　' : Memo.canSend() ? '未送信　' : ''}${esc(Memo.stamp(m.at))}</small>
          <div class="memo-text">${esc(m.text)}</div>
          <small class="memo-where">${esc(m.where).replace(/\n/g, '<br>')}</small>
-         <button class="btn small" data-act="del" data-arg="${m.at}">消す</button></div>`).join('')}</div>
+         ${f ? `<button class="btn small primary" data-act="ok" data-arg="${m.at}">✓ 確認OK（消す）</button>` : `<button class="btn small" data-act="del" data-arg="${m.at}">消す</button>`}</div>`; }).join('')}</div>
        <button class="btn wide ghost" data-act="back">もどる</button>`,
       {
         add: () => { closeModal(); Memo.open(screenMemos); },
         send: () => { Memo.flush(screenMemos); },
         copy: (a, el) => { el.textContent = Memo.copy(document.querySelector('.save-code')) ? '✅ コピーしました' : '下の 文字を 長押しして コピーしてください'; },
+        ok: (at) => { Memo.remove(Number(at)); screenMemos(); },
         del: (at, el) => {
           if (el.dataset.sure) { Memo.remove(Number(at)); screenMemos(); }
           else { el.dataset.sure = '1'; el.textContent = '消す？'; }
@@ -801,7 +805,7 @@
        <button class="btn wide" data-act="auto">正解したとき：${S.opt.autoNext ? '自動で次へ' : 'タップで次へ'}</button>
        <button class="btn wide" data-act="timer">⏱ 戦闘の 制限時間：${S.opt.timer === false ? 'OFF（まちがえた ときだけ 攻撃される）' : 'ON'}</button>
        <button class="btn wide" data-act="title">タイトルへ</button>
-       <button class="btn wide" data-act="memo">📝 メモ（直してほしい 所）${Memo.list().length ? `：${Memo.list().length}件` : ''}</button>
+       <button class="btn wide" data-act="memo">📝 メモ（直してほしい 所）${Memo.list().length ? `：${Memo.list().length}件` : ''}${Memo.fixedCount() ? `<small>✅ 修正済み ${Memo.fixedCount()}件</small>` : ''}</button>
        <button class="btn wide" data-act="fab">📝 ボタン：${Memo.fabOn() ? '画面に 出す' : '隠す'}</button>
        <button class="btn wide" data-act="dbg">🛠 不具合の記録（固まったとき）</button>
        <button class="btn wide danger" data-act="reset">記録をすべて消す</button>

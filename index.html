@@ -48,6 +48,8 @@
         log: log, frameError: frameError,
         dialogOpen: function () { var d = document.getElementById('dialog'); return !!(d && d.classList.contains('show')); },
         probe: function (f) { probes.push(f); },
+        // いまの 状態（メモの 場面欄に 使う）
+        state: function () { return probes.map(function (f) { try { return f(); } catch (e) { return '?'; } }).filter(Boolean).join(' '); },
         text: function () { return '【今回】\n' + (rows.join('\n') || '（なし）') + '\n\n【前回】\n' + (prev.join('\n') || '（なし）') + '\n\n' + navigator.userAgent; },
       };
     })();
@@ -95,5 +97,6 @@
   <script src="js/world.js"></script>
   <script src="js/dungeon.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/memo.js"></script>
 </body>
 </html>

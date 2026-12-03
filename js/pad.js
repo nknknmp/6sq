@@ -66,7 +66,8 @@
 
   document.addEventListener('keydown', (e) => {
     if (!padEl || !document.body.contains(padEl)) return;
-    if (e.target && e.target.tagName === 'INPUT') return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (document.body.classList.contains('memo-open')) return; // メモを 書いている 間は 歩かない
     const d = KEYS[e.key];
     if (d) { e.preventDefault(); keyHeld = d; return; }
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'z' || e.key === 'Z') {

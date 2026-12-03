@@ -467,3 +467,23 @@ body, .btn, .choice, .stage-btn, .cust, .relic-card { font-weight: normal; }
 .save-code { width: 100%; height: 96px; font-size: 11px; font-family: monospace; word-break: break-all; border: 2px solid var(--line); border-radius: 4px; padding: 6px; margin: 6px 0; box-sizing: border-box; background: #fff; color: #333; }
 .save-file { display: block; text-align: center; cursor: pointer; }
 .small-note.warn { color: #c0504a; }
+
+/* ---------- メモ（memo.js） ---------- */
+#memo-fab {
+  position: fixed; right: 6px; top: 42%; z-index: 60; width: 40px; height: 40px; border-radius: 50%;
+  border: 2px solid var(--line); background: rgba(255, 250, 242, 0.75); font-size: 20px; line-height: 1; padding: 0; cursor: pointer;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.35);
+}
+#memo-fab:active { transform: translateY(2px); }
+#memo { position: fixed; inset: 0; z-index: 70; background: rgba(20, 14, 32, 0.6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+#memo .sheet { width: 100%; max-width: 420px; background: var(--paper); border: 3px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: 0 6px 0 rgba(0,0,0,0.35); }
+#memo .where { font-size: 11px; color: var(--muted); white-space: pre-wrap; margin: 6px 0; max-height: 72px; overflow-y: auto; }
+#memo textarea { width: 100%; font-size: 16px; font-family: var(--font); border: 2px solid var(--line); border-radius: 4px; padding: 6px; box-sizing: border-box; user-select: text; -webkit-user-select: text; }
+#memo .memo-note { font-size: 11px; color: var(--muted); margin: 4px 0; }
+#memo .row { display: flex; gap: 8px; }
+#memo .row .btn { flex: 1; }
+body.memo-open #memo-fab { display: none; }
+.memoitem { border: 2px solid var(--line); border-radius: 4px; padding: 6px; margin: 6px 0; background: #fff; }
+.memoitem small { display: block; font-size: 11px; color: var(--muted); }
+.memo-text { white-space: pre-wrap; margin: 4px 0; }
+.memoitem .btn.small { margin-top: 4px; }

@@ -764,6 +764,36 @@
     );
   }
 
+  // あそびながら 書いた メモの 一覧（memo.js）。書く・消す・まとめて コピー
+  function screenMemos() {
+    const all = Memo.list();
+    const unsent = Memo.canSend() && all.some((m) => !m.sent);
+    modal(
+      `<h3>📝 メモ</h3>
+       <p class="small-note">直してほしい 所を 書いて おく 場所です。場面は 自動で 付きます。${Memo.canSend() ? '保存すると 作者に 届きます。' : 'この 端末に 残ります。'}</p>
+       <button class="btn primary wide" data-act="add">＋ いまの 場面で 書く</button>
+       ${unsent ? '<button class="btn wide" data-act="send">未送信を 送る</button>' : ''}
+       ${all.length ? `<button class="btn wide" data-act="copy">📋 全部 コピーする</button>
+       <textarea class="save-code" readonly>${esc(Memo.asText())}</textarea>` : '<p class="small-note">まだ ありません。</p>'}
+       <div class="memo-list">${all.slice().reverse().map((m) => `<div class="memoitem">
+         <small>${m.sent ? '✓ 送信ずみ　' : Memo.canSend() ? '未送信　' : ''}${esc(Memo.stamp(m.at))}</small>
+         <div class="memo-text">${esc(m.text)}</div>
+         <small class="memo-where">${esc(m.where).replace(/\n/g, '<br>')}</small>
+         <button class="btn small" data-act="del" data-arg="${m.at}">消す</button></div>`).join('')}</div>
+       <button class="btn wide ghost" data-act="back">もどる</button>`,
+      {
+        add: () => { closeModal(); Memo.open(screenMemos); },
+        send: () => { Memo.flush(screenMemos); },
+        copy: (a, el) => { el.textContent = Memo.copy(document.querySelector('.save-code')) ? '✅ コピーしました' : '下の 文字を 長押しして コピーしてください'; },
+        del: (at, el) => {
+          if (el.dataset.sure) { Memo.remove(Number(at)); screenMemos(); }
+          else { el.dataset.sure = '1'; el.textContent = '消す？'; }
+        },
+        back: screenOptions,
+      }
+    );
+  }
+
   function screenOptions() {
     modal(
       `<h3>せってい</h3>
@@ -771,6 +801,8 @@
        <button class="btn wide" data-act="auto">正解したとき：${S.opt.autoNext ? '自動で次へ' : 'タップで次へ'}</button>
        <button class="btn wide" data-act="timer">⏱ 戦闘の 制限時間：${S.opt.timer === false ? 'OFF（まちがえた ときだけ 攻撃される）' : 'ON'}</button>
        <button class="btn wide" data-act="title">タイトルへ</button>
+       <button class="btn wide" data-act="memo">📝 メモ（直してほしい 所）${Memo.list().length ? `：${Memo.list().length}件` : ''}</button>
+       <button class="btn wide" data-act="fab">📝 ボタン：${Memo.fabOn() ? '画面に 出す' : '隠す'}</button>
        <button class="btn wide" data-act="dbg">🛠 不具合の記録（固まったとき）</button>
        <button class="btn wide danger" data-act="reset">記録をすべて消す</button>
        <button class="btn wide ghost" data-act="close">とじる</button>`,
@@ -780,6 +812,8 @@
         timer: () => { S.opt.timer = S.opt.timer === false; save(); screenOptions(); },
         title: () => { save(); screenTitle(); },
         dbg: screenDebugLog,
+        memo: screenMemos,
+        fab: () => { Memo.setFab(!Memo.fabOn()); screenOptions(); },
         reset: () =>
           modal(
             `<p>レベル・お守り・復習の書など、すべての記録が消えます。<br>元には戻せません。</p>

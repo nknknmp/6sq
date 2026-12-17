@@ -141,7 +141,7 @@
     });
     if (!best) return 'フィールド';
     const nm = best.type === 'town' ? townDef(best.id).name : G.STAGES[best.stage].place;
-    return bd <= 2 ? nm : `${nm}の あたり`;
+    return bd <= 2 ? nm : `${nm}のあたり`;
   }
 
   // ================= 移動・出来事 =================
@@ -153,7 +153,7 @@
         const [dx, dy] = STEP[d];
         P.dir = d;
         if (!solid(P.x + dx, P.y + dy)) P.path = [{ x: P.x + dx, y: P.y + dy }];
-        else if (MAP[P.y + dy] && MAP[P.y + dy][P.x + dx] && MAP[P.y + dy][P.x + dx].gate && !warned) { warned = true; G.toast('紫の 瘴気で 通れない…'); }
+        else if (MAP[P.y + dy] && MAP[P.y + dy][P.x + dx] && MAP[P.y + dy][P.x + dx].gate && !warned) { warned = true; G.toast('紫の瘴気で通れない…'); }
       } else warned = false;
       // 押し続けている 間は 止まらずに 次の マスへ
       if (!P.path.length) { P.moving = false; return; }
@@ -188,7 +188,7 @@
       s.car.on = false;
       G.save();
       busy = true;
-      return Town.talk([['hero', 'ふらふら… もう 歩けない…。'], ['sys', '町の 外で 倒れるように 眠りこんだ。']], () => { leave(); Town.wake('field', 0.15); });
+      return Town.talk([['hero', 'ふらふら…もう歩けない…。'], ['sys', '町の外で倒れるように眠りこんだ。']], () => { leave(); Town.wake('field', 0.15); });
     }
     const c = MAP[P.y][P.x];
     // 車：4マスで ガソリン1
@@ -202,7 +202,7 @@
           s.car.on = false;
           P.path = [];
           G.save();
-          return Town.talk([['hero', 'あっ… ガス欠だ。'], ['sys', '（車を 降りた。ガソリンは ユビサキ町などの スタンドで 入れられる）']], updateHud);
+          return Town.talk([['hero', 'あっ…ガス欠だ。'], ['sys', '（車を降りた。ガソリンはユビサキ町などのスタンドで入れられる）']], updateHud);
         }
       }
     }
@@ -243,14 +243,14 @@
       return Town.talk([['sys', `<b>${esc(t.name)}</b>（${esc(t.kind)}）`], { choices: [['町に入る', () => { leave(); s.town = p.id; G.save(); Town.enter({ at: 'gate', fresh: true }); }], ['やめる', () => {}]] }]);
     }
     const stg = G.STAGES[p.stage];
-    if (p.stage > s.unlocked) return Town.talk([['sys', `洞窟の 入り口は 黒い 瘴気で ふさがれている…。<br>（「${esc(G.STAGES[p.stage - 1].place)}」を クリアすると 入れる）`]]);
+    if (p.stage > s.unlocked) return Town.talk([['sys', `洞窟の入り口は黒い瘴気でふさがれている…。<br>（「${esc(G.STAGES[p.stage - 1].place)}」をクリアすると入れる）`]]);
     const running = s.run && s.run.stage === p.stage;
     const other = s.run && s.run.stage !== p.stage;
     Town.talk([
-      ['sys', `<b>六層の入り口：${esc(stg.place)}</b><br>分野「${esc(stg.topic)}」の 病魔が すむ。${s.cleared.includes(p.stage) ? '（クリアずみ）' : ''}`],
+      ['sys', `<b>六層の入り口：${esc(stg.place)}</b><br>分野「${esc(stg.topic)}」の病魔がすむ。${s.cleared.includes(p.stage) ? '（クリアずみ）' : ''}`],
       { choices: [
-        [running ? '▶ 冒険の つづきへ' : '中へ 入る', () => {
-          if (other) return Town.talk([['sys', `「${esc(G.STAGES[s.run.stage].place)}」の 冒険が 途中です。そちらは あきらめて 入りますか？`], { choices: [['あきらめて 入る', () => { leave(); G.startRun(p.stage); }], ['やめる', () => {}]] }]);
+        [running ? '▶ 冒険のつづきへ' : '中へ入る', () => {
+          if (other) return Town.talk([['sys', `「${esc(G.STAGES[s.run.stage].place)}」の冒険が途中です。そちらはあきらめて入りますか？`], { choices: [['あきらめて入る', () => { leave(); G.startRun(p.stage); }], ['やめる', () => {}]] }]);
           leave();
           if (running) G.screenMap();
           else G.startRun(p.stage);
@@ -516,14 +516,14 @@
         <button class="btn" data-act="opt">⚙️</button>
       </nav>
       <div class="town-wrap"><canvas id="world-canvas"></canvas>
-        ${G.tipOnce('world') ? '<div class="town-tip fade">十字キーで 歩く ／ 草むらや 森は 病魔が 多い</div>' : ''}
+        ${G.tipOnce('world') ? '<div class="town-tip fade">十字キーで歩く ／ 草むらや森は病魔が多い</div>' : ''}
       </div>`,
       {
         car: () => {
           if (!s.car.owned) return;
-          if (!s.car.on && s.car.fuel <= 0) return Town.talk([['hero', 'ガソリンが 空っぽだ…。'], ['sys', '（ガソリンスタンドは ユビサキ町・ヒジノ街・王都に ある）']]);
+          if (!s.car.on && s.car.fuel <= 0) return Town.talk([['hero', 'ガソリンが空っぽだ…。'], ['sys', '（ガソリンスタンドはユビサキ町・ヒジノ街・王都にある）']]);
           s.car.on = !s.car.on;
-          if (s.car.on && s.car.fuel <= 5) Town.talk([['sys', `⛽ ガソリンが 少ない…（あと ${s.car.fuel}）。4マスで 1 減る。`]]);
+          if (s.car.on && s.car.fuel <= 5) Town.talk([['sys', `⛽ ガソリンが少ない…（あと${s.car.fuel}）。4マスで1減る。`]]);
           Sound.sfx('move');
           G.save();
           updateHud();
@@ -544,12 +544,12 @@
     raf = requestAnimationFrame(render);
     if (G.hourNow() >= 24) {
       busy = true;
-      return Town.talk([['hero', 'ふらふら… もう 歩けない…。'], ['sys', '町の 外で 倒れるように 眠りこんだ。']], () => { leave(); Town.wake('field', 0.15); });
+      return Town.talk([['hero', 'ふらふら…もう歩けない…。'], ['sys', '町の外で倒れるように眠りこんだ。']], () => { leave(); Town.wake('field', 0.15); });
     }
     if (!s.flags.worldTip) {
       s.flags.worldTip = true;
       G.save();
-      Town.talk([['sys', '町の 外に 出た。<br>草むらや 森を 歩くと 病魔に 出くわす。<br>番号の ついた 洞窟が 六層の 入り口だ。']]);
+      Town.talk([['sys', '町の外に出た。<br>草むらや森を歩くと病魔に出くわす。<br>番号のついた洞窟が六層の入り口だ。']]);
     }
   }
   window.addEventListener('resize', () => { if (canvas && document.body.contains(canvas)) resize(); });

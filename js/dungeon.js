@@ -272,7 +272,7 @@
       P.path = [];
       G.save();
       busy = true;
-      return Town.talk([['hero', 'ふらふら… もう 歩けない…。'], ['sys', '洞窟の 中で 倒れるように 眠りこんだ。']], () => { leave(); Town.wake('field', 0.15); });
+      return Town.talk([['hero', 'ふらふら…もう歩けない…。'], ['sys', '洞窟の中で倒れるように眠りこんだ。']], () => { leave(); Town.wake('field', 0.15); });
     }
     const o = objAt(P.x, P.y);
     if (o && o.type === 'stairs') return askExit();
@@ -287,7 +287,7 @@
       Sound.sfx('hurt');
       G.save();
       updateHud();
-      return Town.talk([['sys', `かちり、と 床が 抜けた！ 落とし穴だ…！<br>（HP -${dmg}。ひび割れた 床には 気を つけよう）`]]);
+      return Town.talk([['sys', `かちり、と床が抜けた！ 落とし穴だ…！<br>（HP -${dmg}。ひび割れた床には気をつけよう）`]]);
     }
     // 休憩所と ボスの 部屋では 出くわさない
     const ri = D.roomAt[idx(P.x, P.y)];
@@ -297,7 +297,7 @@
       G.save();
       P.path = [];
       const lore = ST.BOSS_LORE[rn.stage];
-      if (lore) return Town.talk([['sys', lore.warn], ['sys', '…この 先に、何かが いる。']]);
+      if (lore) return Town.talk([['sys', lore.warn], ['sys', '…この先に、何かがいる。']]);
     }
     if (ri === D.restRoom || ri === D.bossRoom) return;
     steps++;
@@ -324,7 +324,7 @@
   }
 
   function askExit() {
-    Town.talk([['sys', '入口の 階段だ。'], { choices: [['外に 出る', () => { G.save(); leave(); World.enter(); }], ['探索を つづける', () => {}]] }]);
+    Town.talk([['sys', '入口の階段だ。'], { choices: [['外に出る', () => { G.save(); leave(); World.enter(); }], ['探索をつづける', () => {}]] }]);
   }
 
   // ================= 調べる =================
@@ -343,50 +343,50 @@
     const rn = run();
     const st = G.STAGES[rn.stage];
     if (o.type === 'chest') {
-      if (rn.opened.includes(o.id)) return Town.talk([['sys', '宝箱は からっぽだ。']]);
+      if (rn.opened.includes(o.id)) return Town.talk([['sys', '宝箱はからっぽだ。']]);
       const guard = D.objs.find((g) => g.guards === o.id);
-      if (guard && !rn.beaten.includes(guard.id)) return Town.talk([['sys', '強敵が 宝箱を 守っている…！']]);
+      if (guard && !rn.beaten.includes(guard.id)) return Town.talk([['sys', '強敵が宝箱を守っている…！']]);
       rn.opened.push(o.id);
       G.save();
       leave();
       return G.dungeonChest(o.relic, () => enter());
     }
     if (o.type === 'elite') {
-      return Town.talk([['sys', `<b>猛る 病魔</b>が 道を ふさいでいる。<br>${o.guards ? '後ろの 宝箱を 守っているようだ。' : ''}`], { choices: [['戦う', () => { leave(); G.dungeonBattle('elite', () => { rn.beaten.push(o.id); G.save(); enter(); }); }], ['やめる', () => {}]] }]);
+      return Town.talk([['sys', `<b>猛る病魔</b>が道をふさいでいる。<br>${o.guards ? '後ろの宝箱を守っているようだ。' : ''}`], { choices: [['戦う', () => { leave(); G.dungeonBattle('elite', () => { rn.beaten.push(o.id); G.save(); enter(); }); }], ['やめる', () => {}]] }]);
     }
     if (o.type === 'boss' && isFinal()) {
       return Town.talk([...ST.FINAL_PRE, { choices: [['戦う', () => {
         leave();
         G.dungeonBattle('boss', () => { enter(); Town.talk(ST.FINAL_POST, () => { leave(); G.stageClear(rn.stage); }); });
-      }], ['まだ… 準備を する', () => {}]] }]);
+      }], ['まだ…準備をする', () => {}]] }]);
     }
     if (o.type === 'boss') {
       const lore = ST.BOSS_LORE[rn.stage];
       return Town.talk([
         ...(lore ? [['sys', lore.see]] : []),
-        ['sys', `<b>${esc(st.boss)}</b>が 要石の 上に 居座っている。`],
-        { choices: [['挑む', () => { leave(); G.dungeonBattle('boss', null); }], ['まだ やめておく', () => {}]] },
+        ['sys', `<b>${esc(st.boss)}</b>が要石の上に居座っている。`],
+        { choices: [['挑む', () => { leave(); G.dungeonBattle('boss', null); }], ['まだやめておく', () => {}]] },
       ]);
     }
     if (o.type === 'tablet') {
-      if (rn.used.includes('tablet')) return Town.talk([['sys', '古い 石碑。もう 何も 起こらない。']]);
+      if (rn.used.includes('tablet')) return Town.talk([['sys', '古い石碑。もう何も起こらない。']]);
       rn.used.push('tablet');
       G.save();
       leave();
       return G.nodeEvent(() => enter());
     }
-    if (o.type === 'fire') return Town.talk([['sys', 'ぱちぱちと たき火が 燃えている。あったかい。']]);
+    if (o.type === 'fire') return Town.talk([['sys', 'ぱちぱちとたき火が燃えている。あったかい。']]);
     if (o.type === 'spring') {
-      if (rn.used.includes('spring')) return Town.talk([['sys', '泉の 水は もう 少ししか 残っていない。…さっき 飲んだ 分で 十分だ。']]);
+      if (rn.used.includes('spring')) return Town.talk([['sys', '泉の水はもう少ししか残っていない。…さっき飲んだ分で十分だ。']]);
       rn.used.push('spring');
       const amt = Math.round(G.maxHp() * 0.4);
       G.heal(amt);
       Sound.sfx('heal');
       G.save();
-      return Town.talk([['sys', '岩の 間から、きれいな 水が こんこんと 湧いている。<br>一口 飲むと、体が ふわっと 軽くなった。'], ['sys', `回復の 泉だ！ HPが ${amt} ほど 回復した。`]], updateHud);
+      return Town.talk([['sys', '岩の間から、きれいな水がこんこんと湧いている。<br>一口飲むと、体がふわっと軽くなった。'], ['sys', `回復の泉だ！ HPが${amt}ほど回復した。`]], updateHud);
     }
     if (o.type === 'furn') {
-      const say = { bed: '誰かの ベッドだ。毛布が きちんと たたまれている。…洞窟の 中なのに。', table: 'テーブルの 上に 飲みかけの お茶。まだ ほんのり 温かい。', shelf: '本棚に 古い 本が ぎっしり。「六層で 迷わない 本」…ずいぶん 読みこまれている。' }[o.kind];
+      const say = { bed: '誰かのベッドだ。毛布がきちんとたたまれている。…洞窟の中なのに。', table: 'テーブルの上に飲みかけのお茶。まだほんのり温かい。', shelf: '本棚に古い本がぎっしり。「六層で迷わない本」…ずいぶん読みこまれている。' }[o.kind];
       return Town.talk([['sys', say]]);
     }
     if (o.type === 'resident') {
@@ -399,7 +399,7 @@
         rn.used.push('resgift');
         S().items[f.gift] = Math.min(G.ITEM_MAX, (S().items[f.gift] || 0) + 1);
         G.save();
-        lines.push(['sys', `${G.ITEMS[f.gift].icon}${G.ITEMS[f.gift].name}を もらった！`]);
+        lines.push(['sys', `${G.ITEMS[f.gift].icon}${G.ITEMS[f.gift].name}をもらった！`]);
       }
       return Town.talk(lines);
     }
@@ -423,25 +423,25 @@
     const metBefore = !!S().flags['rf_' + f.id];
     if (first) { rn.used.push('met'); S().flags['rf_' + f.id] = true; G.save(); }
     const opts = [];
-    opts.push(['🛒 買い物', () => { leave(); G.nodeShop(() => enter(), { title: `🛒 ${esc(ST.NAMES[f.id])}の 品`, line: `${esc(ST.NAMES[f.id])}「${f.shop}」` }); }]);
-    if (!rn.used.includes('rest')) opts.push([`🍵 たき火で 休む（HP 全回復）`, () => {
+    opts.push(['🛒 買い物', () => { leave(); G.nodeShop(() => enter(), { title: `🛒 ${esc(ST.NAMES[f.id])}の品`, line: `${esc(ST.NAMES[f.id])}「${f.shop}」` }); }]);
+    if (!rn.used.includes('rest')) opts.push([`🍵 たき火で休む（HP全回復）`, () => {
       rn.used.push('rest');
       G.heal(G.maxHp());
       G.passTime(60);
       Sound.sfx('heal');
       G.save();
-      Town.talk([[f.id, f.rest], ['sys', 'HPが 全回復した。']], updateHud);
+      Town.talk([[f.id, f.rest], ['sys', 'HPが全回復した。']], updateHud);
     }]);
     // クイズばかりに ならない よう、ふつうの 話も できる。1回ごとに 1つ、最後は この 洞窟の ボスの うわさ
-    opts.push(['💬 話を 聞く', () => {
+    opts.push(['💬 話を聞く', () => {
       const lore = ST.BOSS_LORE[rn.stage];
       const talks = f.chat.concat(lore ? [f.lead + lore.rumor] : []);
       const n = rn.chat || 0;
       rn.chat = n + 1;
       G.save();
-      Town.talk([[f.id, n < talks.length ? talks[n] : '…もう 話せる ことは 話したかな。また 気が向いたら おいで。']]);
+      Town.talk([[f.id, n < talks.length ? talks[n] : '…もう話せることは話したかな。また気が向いたらおいで。']]);
     }]);
-    if (!rn.used.includes('train')) opts.push(['🔥 腕だめし（クイズ 3問・おまけ）', () => { rn.used.push('train'); G.save(); leave(); G.training(() => enter(), 'rest', { head: `🔥 ${ST.NAMES[f.id]}の 問答`, intro: `${ST.NAMES[f.id]}「${f.quiz}」` }); }]);
+    if (!rn.used.includes('train')) opts.push(['🔥 腕だめし（クイズ3問・おまけ）', () => { rn.used.push('train'); G.save(); leave(); G.training(() => enter(), 'rest', { head: `🔥 ${ST.NAMES[f.id]}の問答`, intro: `${ST.NAMES[f.id]}「${f.quiz}」` }); }]);
     opts.push(['じゃあね', () => {}]);
     Town.talk([[f.id, first ? (metBefore && f.greet2 ? f.greet2 : f.greet) : f.again], { choices: opts }]);
   }
@@ -759,7 +759,7 @@
       {
         out: () => {
           if (busy) return;
-          Town.talk([['sys', '洞窟の 外に 出ますか？<br><small>探索の 続きは そのまま 残ります。</small>'], { choices: [['外に 出る', () => { G.save(); leave(); World.enter(); }], ['やめる', () => {}]] }]);
+          Town.talk([['sys', '洞窟の外に出ますか？<br><small>探索の続きはそのまま残ります。</small>'], { choices: [['外に出る', () => { G.save(); leave(); World.enter(); }], ['やめる', () => {}]] }]);
         },
         review: () => { leave(); G.screenReview(() => enter()); },
         bag: () => { leave(); G.screenBag(() => enter()); },
@@ -780,7 +780,7 @@
     if (!s.flags.dunTip) {
       s.flags.dunTip = true;
       G.save();
-      Town.talk([['sys', '洞窟に 入った。病魔に 出くわしたら クイズで 戦おう。<br>どこかに 宝箱・休憩所、いちばん 奥に 層の主（ボス）が いる。<br>（霧の 深い 洞窟では、歩いた ところしか 見えない）']]);
+      Town.talk([['sys', '洞窟に入った。病魔に出くわしたらクイズで戦おう。<br>どこかに宝箱・休憩所、いちばん奥に層の主（ボス）がいる。<br>（霧の深い洞窟では、歩いたところしか見えない）']]);
     }
   }
   window.addEventListener('resize', () => { if (canvas && document.body.contains(canvas)) resize(); });

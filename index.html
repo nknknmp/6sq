@@ -69,7 +69,7 @@
           d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:999;background:#fff0f0;color:#900;border:3px solid #900;border-radius:10px;padding:10px;font:13px sans-serif;white-space:pre-wrap;word-break:break-all';
           (document.body || document.documentElement).appendChild(d);
         }
-        d.textContent += 'エラー: ' + msg + '\n（この画面を スクショして 送ってください）\n' + navigator.userAgent + '\n\n';
+        d.textContent += 'エラー: ' + msg + '\n（この画面をスクショして送ってください）\n' + navigator.userAgent + '\n\n';
       }
       window.addEventListener('error', function (e) { show((e.message || 'error') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
       window.addEventListener('unhandledrejection', function (e) { show('promise: ' + (e.reason && e.reason.message || e.reason)); });

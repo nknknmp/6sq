@@ -89,8 +89,27 @@
     gem: { name: '力の勾玉', icon: '🧿', desc: '整体力 +25%' },
     heart: { name: '命の木の実', icon: '🍎', desc: '最大HP +15' },
     herbbag: { name: '薬草袋', icon: '👝', desc: '戦闘に勝つたびHPが10%回復する' },
+    // リラの 依頼「武勇伝を歌に」の 報酬だけで 手に入る 歌（only: 'quest' は 宝箱・店・商人には 出さない）。
+    // 効果は 集中のハチマキと 同じ（2026-12-17 まで この 依頼の 報酬は ハチマキだった）。両方 持つと 重なる。
+    // 前から ハチマキを 持っている 記録は そのまま（ID を 変えていないので 消えない）
+    buyuka: { name: '武勇伝の歌', icon: '🎵', kind: '歌', only: 'quest', desc: 'リラが作ったあなたの歌。口ずさむと集中でき、早押しクリティカルの猶予が3秒のびる' },
   };
+  // 宝箱・店で 出して よい お守り（依頼専用の ものを 除く）
+  const relicPool = () => Object.keys(RELICS).filter((r) => !RELICS[r].only);
 
+
+  // ================= タイムアタック（戦闘の 制限時間） =================
+  // 既定は OFF（時間では 攻撃されない。まちがえた ときだけ 攻撃される）。
+  // ON の ときの 段階。mul は 敵ごとの 基本の 制限時間（makeEnemy の gaugeTime）に 掛ける 倍率。
+  // 激ムズ ＝ 2026-12-16 までの 制限時間 そのもの（×1）。秒数を 変える ときは ここだけ 直す。
+  const TIME_ATTACK = [
+    { id: 'easy', name: '簡単', mul: 3 },
+    { id: 'normal', name: '普通', mul: 2 },
+    { id: 'hard', name: '難しい', mul: 1.5 },
+    { id: 'extreme', name: '激ムズ', mul: 1 },
+  ];
+  // いまの 段階（OFF なら null）。S.opt.ta に id を 保存（記録ごと。無ければ OFF）
+  const taLevel = () => (S && S.opt && TIME_ATTACK.find((t) => t.id === S.opt.ta)) || null;
 
   // ================= 小道具 =================
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -419,9 +438,9 @@
         </div>
         <div class="title-hero">${heroImg('hero-big bob')}</div>
         <div class="title-btns">
-          ${SLOTS.map((n) => `<button class="btn ${n === SLOT ? 'primary' : ''}" data-act="slot" data-arg="${n}">記録 ${n}<small>${info(load(n))}</small></button>`).join('')}
+          ${SLOTS.map((n) => `<button class="btn ${n === SLOT ? 'primary' : ''}" data-act="slot" data-arg="${n}">記録${n}<small>${info(load(n))}</small></button>`).join('')}
           <button class="btn small ghost" data-act="mute">${Sound.muted ? '🔇 音：OFF' : '🔊 音：ON'}</button>
-          ${debugOn() ? '<button class="btn small ghost" data-act="debug">🛠 デバッグ（町から はじめる）</button>' : ''}
+          ${debugOn() ? '<button class="btn small ghost" data-act="debug">🛠 デバッグ（町からはじめる）</button>' : ''}
         </div>
         <div class="credit">クイズ出典：六層クイズアドベンチャー<br>絵の素材：Modern Interiors / Modern Exteriors - LimeZu（limezu.itch.io）・Sprout Lands - Cup Nooble（cupnooble.itch.io）</div>
       </div>`,
@@ -433,7 +452,7 @@
           logoTaps = (logoTaps || 0) + 1;
           if (logoTaps >= 5 && !debugOn()) {
             try { localStorage.setItem('6sq_debug', '1'); } catch (e) { /* */ }
-            toast('🛠 デバッグが 使えるように なりました');
+            toast('🛠 デバッグが使えるようになりました');
             screenTitle();
           }
         },
@@ -477,10 +496,10 @@
     const old = load(DEBUG_SLOT);
     modal(
       `<h3>🛠 デバッグ</h3>
-       <p class="small-note">その 町に はじめて 着いたときの 状態（レベル・お金・クリア済みの 洞窟・章）から はじめます。<br>
-       ふだんの 記録 1〜3 は 消えません（デバッグ用の 別の 記録に 保存されます）。</p>
-       ${STORY.TOWNS.map((t) => `<button class="btn wide" data-act="go" data-arg="${t.id}">${esc(t.name)}<small>${esc(t.kind)}・洞窟 ${t.unlock}つ クリア</small></button>`).join('')}
-       ${old ? `<button class="btn wide" data-act="cont">▶ デバッグ記録の つづき<small>${esc(old.name)} Lv${old.lv}・${old.day || 1}日目</small></button>` : ''}
+       <p class="small-note">その町にはじめて着いたときの状態（レベル・お金・クリア済みの洞窟・章）からはじめます。<br>
+       ふだんの記録1〜3は消えません（デバッグ用の別の記録に保存されます）。</p>
+       ${STORY.TOWNS.map((t) => `<button class="btn wide" data-act="go" data-arg="${t.id}">${esc(t.name)}<small>${esc(t.kind)}・洞窟${t.unlock}つクリア</small></button>`).join('')}
+       ${old ? `<button class="btn wide" data-act="cont">▶ デバッグ記録のつづき<small>${esc(old.name)} Lv${old.lv}・${old.day || 1}日目</small></button>` : ''}
        <button class="btn wide ghost" data-act="close">とじる</button>`,
       {
         go: (id) => {
@@ -528,12 +547,12 @@
     const code = encodeSave(raw);
     const d = JSON.parse(raw);
     modal(
-      `<h3>📤 記録 ${n} を 書き出す</h3>
-       <p class="small-note">下の 文字を まるごと コピーして、メモ帳や LINE の 自分あて などに 残してください。
-       別の 端末・別の URL では「📥 読みこむ」に 貼りつけると 続きから 遊べます。</p>
+      `<h3>📤 記録${n}を書き出す</h3>
+       <p class="small-note">下の文字をまるごとコピーして、メモ帳やLINEの自分あてなどに残してください。
+       別の端末・別のURLでは「📥 読みこむ」に貼りつけると続きから遊べます。</p>
        <textarea class="save-code" readonly>${code}</textarea>
        <button class="btn primary wide" data-act="copy">📋 コピーする</button>
-       <button class="btn wide" data-act="file">💾 ファイルで 保存する</button>
+       <button class="btn wide" data-act="file">💾 ファイルで保存する</button>
        <button class="btn wide ghost" data-act="back">もどる</button>`,
       {
         copy: async (a, el) => {
@@ -562,25 +581,25 @@
       const go = () => {
         try { localStorage.setItem(slotKey(n), raw); } catch (e) { return toast('保存できませんでした'); }
         closeModal();
-        toast(`記録 ${n} に「${d.name} Lv${d.lv}・${d.day || 1}日目」を 読みこみました`);
+        toast(`記録${n}に「${d.name} Lv${d.lv}・${d.day || 1}日目」を読みこみました`);
         screenTitle();
       };
       if (!cur) return go();
-      modal(`<p>記録 ${n}（${esc(cur.name)} Lv${cur.lv}・${cur.day || 1}日目）に、<br>読みこんだ 記録（${esc(d.name)} Lv${d.lv}・${d.day || 1}日目）を 上書きします。<br>今の 記録 ${n} は 消えます。いいですか？</p>
+      modal(`<p>記録${n}（${esc(cur.name)} Lv${cur.lv}・${cur.day || 1}日目）に、<br>読みこんだ記録（${esc(d.name)} Lv${d.lv}・${d.day || 1}日目）を上書きします。<br>今の記録${n}は消えます。いいですか？</p>
         <div class="row"><button class="btn danger" data-act="yes">はい</button><button class="btn" data-act="no">やめる</button></div>`, { yes: go, no: () => slotMenu(n) });
     };
     modal(
-      `<h3>📥 記録 ${n} に 読みこむ</h3>
-       <p class="small-note">書き出した 文字（6SQ1: で 始まる もの）を 貼りつけて「読みこむ」。保存した ファイルを 選んでも かまいません。</p>
+      `<h3>📥 記録${n}に読みこむ</h3>
+       <p class="small-note">書き出した文字（6SQ1: で始まるもの）を貼りつけて「読みこむ」。保存したファイルを選んでもかまいません。</p>
        <textarea class="save-code" placeholder="6SQ1:……"></textarea>
        <button class="btn primary wide" data-act="go">読みこむ</button>
-       <label class="btn wide save-file">📄 ファイルを 選ぶ<input type="file" accept=".txt,text/plain" hidden></label>
+       <label class="btn wide save-file">📄 ファイルを選ぶ<input type="file" accept=".txt,text/plain" hidden></label>
        <p class="small-note warn" id="save-err"></p>
        <button class="btn wide ghost" data-act="back">もどる</button>`,
       {
         go: () => {
           const raw = decodeSave(document.querySelector('.save-code').value);
-          if (!raw) { document.getElementById('save-err').textContent = '読みこめませんでした。書き出した 文字を まるごと 貼りつけたか 確かめてください。'; return; }
+          if (!raw) { document.getElementById('save-err').textContent = '読みこめませんでした。書き出した文字をまるごと貼りつけたか確かめてください。'; return; }
           put(raw);
         },
         back: () => slotMenu(n),
@@ -599,13 +618,13 @@
     const info = (x) => (x ? `${esc(x.name)} Lv${x.lv}・${x.day || 1}日目` : '空き');
     const confirm = (msg, yes) => modal(`<p>${msg}</p><div class="row"><button class="btn danger" data-act="yes">はい</button><button class="btn" data-act="no">やめる</button></div>`, { yes, no: () => slotMenu(n) });
     modal(
-      `<h3>記録 ${n}</h3><p class="small-note">${info(d)}</p>
+      `<h3>記録${n}</h3><p class="small-note">${info(d)}</p>
        ${d ? '<button class="btn primary wide" data-act="cont">つづきから</button>' : ''}
        <button class="btn wide" data-act="fresh">はじめから</button>
-       ${d ? '<button class="btn wide" data-act="copy">ほかの 記録に コピー</button>' : ''}
-       ${d ? '<button class="btn wide" data-act="exp">📤 記録を 書き出す（バックアップ・引っ越し）</button>' : ''}
-       <button class="btn wide" data-act="imp">📥 書き出した 記録を ここに 読みこむ</button>
-       ${d ? '<button class="btn wide danger" data-act="del">この 記録を 消す</button>' : ''}
+       ${d ? '<button class="btn wide" data-act="copy">ほかの記録にコピー</button>' : ''}
+       ${d ? '<button class="btn wide" data-act="exp">📤 記録を書き出す（バックアップ・引っ越し）</button>' : ''}
+       <button class="btn wide" data-act="imp">📥 書き出した記録をここに読みこむ</button>
+       ${d ? '<button class="btn wide danger" data-act="del">この記録を消す</button>' : ''}
        <button class="btn wide ghost" data-act="close">やめる</button>`,
       {
         exp: () => saveExport(n),
@@ -622,12 +641,12 @@
         },
         fresh: () => {
           const go = () => { closeModal(); useSlot(n); Sound.sfx('select'); screenName(); };
-          if (d) confirm(`記録 ${n}（${info(d)}）は 消えます。はじめから に しますか？`, go);
+          if (d) confirm(`記録${n}（${info(d)}）は消えます。はじめからにしますか？`, go);
           else go();
         },
         copy: () => modal(
-          `<h3>記録 ${n} を どこに コピーしますか？</h3>
-           ${SLOTS.filter((m) => m !== n).map((m) => `<button class="btn wide" data-act="to" data-arg="${m}">記録 ${m}<small>${info(load(m))}</small></button>`).join('')}
+          `<h3>記録${n}をどこにコピーしますか？</h3>
+           ${SLOTS.filter((m) => m !== n).map((m) => `<button class="btn wide" data-act="to" data-arg="${m}">記録${m}<small>${info(load(m))}</small></button>`).join('')}
            <button class="btn wide ghost" data-act="back">やめる</button>`,
           {
             to: (m) => {
@@ -635,16 +654,16 @@
               const doCopy = () => {
                 try { localStorage.setItem(slotKey(m), localStorage.getItem(slotKey(n))); } catch (e) { /* */ }
                 closeModal();
-                toast(`記録 ${n} を 記録 ${m} に コピーしました`);
+                toast(`記録${n}を記録${m}にコピーしました`);
                 screenTitle();
               };
-              if (load(m)) confirm(`記録 ${m}（${info(load(m))}）に 上書きします。いいですか？`, doCopy);
+              if (load(m)) confirm(`記録${m}（${info(load(m))}）に上書きします。いいですか？`, doCopy);
               else doCopy();
             },
             back: () => slotMenu(n),
           }
         ),
-        del: () => confirm(`記録 ${n}（${info(d)}）を 消します。元には 戻せません。`, () => {
+        del: () => confirm(`記録${n}（${info(d)}）を消します。元には戻せません。`, () => {
           try { localStorage.removeItem(slotKey(n)); } catch (e) { /* */ }
           closeModal();
           screenTitle();
@@ -658,7 +677,7 @@
     view(
       `<div class="center-screen">
         <div class="win">
-          <p>あなたの なまえを 教えてください。</p>
+          <p>あなたのなまえを教えてください。</p>
           <input id="name-in" class="name-in" maxlength="8" placeholder="なまえ" value="みならい">
           <button class="btn primary" data-act="ok">けってい</button>
         </div>
@@ -711,11 +730,11 @@
           ${heroImg('hero-mid bob')}
           <div>
             <div class="base-title">▼ 六層の門</div>
-            <div class="small-note">${esc(title(S.lv))} ／ 整体力 ${atk()} ／ つぎのLvまで ${xpNeed(S.lv) - S.xp}</div>
-            <div class="small-note">出会った問題 ${seen}/${ALLQ.length}${S.hp < maxHp() ? ` ／ <span class="warn">HP ${S.hp}/${maxHp()}（眠ると回復）</span>` : ''}</div>
+            <div class="small-note">${esc(title(S.lv))} ／ 整体力${atk()} ／ つぎのLvまで${xpNeed(S.lv) - S.xp}</div>
+            <div class="small-note">出会った問題${seen}/${ALLQ.length}${S.hp < maxHp() ? ` ／ <span class="warn">HP ${S.hp}/${maxHp()}（眠ると回復）</span>` : ''}</div>
           </div>
         </div>
-        ${S.run ? `<button class="btn primary wide" data-act="resume">▶ ${esc(STAGES[S.run.stage].place)} の冒険をつづける</button>` : ''}
+        ${S.run ? `<button class="btn primary wide" data-act="resume">▶ ${esc(STAGES[S.run.stage].place)}の冒険をつづける</button>` : ''}
         ${layers.join('')}
       </div>
       <nav class="menu">
@@ -748,8 +767,8 @@
   function screenDebugLog() {
     modal(
       `<h3>🛠 不具合の記録</h3>
-       <p class="small-note">固まったり おかしく なったら、ここを 開いて コピーし、そのまま 送って ください（個人情報は 入りません）。<br>
-       「前回」は ページを 読みこみ直す 前の 分です。</p>
+       <p class="small-note">固まったりおかしくなったら、ここを開いてコピーし、そのまま送ってください（個人情報は入りません）。<br>
+       「前回」はページを読みこみ直す前の分です。</p>
        <textarea class="save-code" readonly>${esc(DBG.text())}</textarea>
        <button class="btn primary wide" data-act="copy">📋 コピーする</button>
        <button class="btn wide ghost" data-act="back">もどる</button>`,
@@ -771,14 +790,14 @@
     const fixedN = Memo.fixedCount();
     modal(
       `<h3>📝 メモ</h3>
-       <p class="small-note">直してほしい 所を 書いて おく 場所です。場面は 自動で 付きます。${Memo.canSend() ? '保存すると 作者に 届きます。' : 'この 端末に 残ります。'}</p>
-       <button class="btn primary wide" data-act="add">＋ いまの 場面で 書く</button>
-       ${unsent ? '<button class="btn wide" data-act="send">未送信を 送る</button>' : ''}
-       ${all.length ? `<button class="btn wide" data-act="copy">📋 全部 コピーする</button>
-       <textarea class="save-code" readonly>${esc(Memo.asText())}</textarea>` : '<p class="small-note">まだ ありません。</p>'}
-       ${fixedN ? `<p class="small-note">✅ 直した メモが ${fixedN}件 あります。遊んで 確かめたら「確認OK」で 消して ください。</p>` : ''}
+       <p class="small-note">直してほしい所を書いておく場所です。場面は自動で付きます。${Memo.canSend() ? '保存すると作者に届きます。' : 'この端末に残ります。'}</p>
+       <button class="btn primary wide" data-act="add">＋ いまの場面で書く</button>
+       ${unsent ? '<button class="btn wide" data-act="send">未送信を送る</button>' : ''}
+       ${all.length ? `<button class="btn wide" data-act="copy">📋 全部コピーする</button>
+       <textarea class="save-code" readonly>${esc(Memo.asText())}</textarea>` : '<p class="small-note">まだありません。</p>'}
+       ${fixedN ? `<p class="small-note">✅ 直したメモが${fixedN}件あります。遊んで確かめたら「確認OK」で消してください。</p>` : ''}
        <div class="memo-list">${all.slice().reverse().sort((a, b) => (Memo.fixOf(b) ? 1 : 0) - (Memo.fixOf(a) ? 1 : 0)).map((m) => { const f = Memo.fixOf(m); return `<div class="memoitem${f ? ' fixed' : ''}">
-         ${f ? `<b class="fix-tag">${f.left ? `🔧 一部 修正（残り：${esc(f.left)}）` : '✅ 修正済み'}</b><div class="fix-what">→ ${esc(f.what)}</div>` : ''}
+         ${f ? `<b class="fix-tag">${f.left ? `🔧 一部修正（残り：${esc(f.left)}）` : '✅ 修正済み'}</b><div class="fix-what">→ ${esc(f.what)}</div>` : ''}
          <small>${m.sent ? '✓ 送信ずみ　' : Memo.canSend() ? '未送信　' : ''}${esc(Memo.stamp(m.at))}</small>
          <div class="memo-text">${esc(m.text)}</div>
          <small class="memo-where">${esc(m.where).replace(/\n/g, '<br>')}</small>
@@ -787,7 +806,7 @@
       {
         add: () => { closeModal(); Memo.open(screenMemos); },
         send: () => { Memo.flush(screenMemos); },
-        copy: (a, el) => { el.textContent = Memo.copy(document.querySelector('.save-code')) ? '✅ コピーしました' : '下の 文字を 長押しして コピーしてください'; },
+        copy: (a, el) => { el.textContent = Memo.copy(document.querySelector('.save-code')) ? '✅ コピーしました' : '下の文字を長押ししてコピーしてください'; },
         ok: (at) => { Memo.remove(Number(at)); screenMemos(); },
         del: (at, el) => {
           if (el.dataset.sure) { Memo.remove(Number(at)); screenMemos(); }
@@ -798,22 +817,41 @@
     );
   }
 
+  // タイムアタックの 選択（OFF／簡単／普通／難しい／激ムズ）
+  function screenTimeAttack() {
+    const cur = S.opt.ta || 'off';
+    const sec = (t) => Math.round(17 * t.mul); // 最初の 洞窟の ふつうの 敵の 秒数（目安）
+    const b = (id, label, note) =>
+      `<button class="btn wide${cur === id ? ' primary' : ''}" data-act="ta" data-arg="${id}">${cur === id ? '▶ ' : ''}${label}<small>${note}</small></button>`;
+    modal(
+      `<h3>⏱ タイムアタック</h3>
+       <p>ONにすると、考えている間に敵の攻撃ゲージがたまり、いっぱいになると攻撃される。秒数は最初の洞窟のふつうの敵の目安（奥の洞窟・強い敵ほど短い）</p>
+       ${b('off', 'OFF', '時間では攻撃されない（まちがえたときだけ）')}
+       ${TIME_ATTACK.map((t) => b(t.id, t.name, `約${sec(t)}秒`)).join('')}
+       <button class="btn wide ghost" data-act="back">もどる</button>`,
+      {
+        ta: (id) => { S.opt.ta = id === 'off' ? null : id; save(); screenTimeAttack(); },
+        back: screenOptions,
+      }
+    );
+  }
+
   function screenOptions() {
     modal(
       `<h3>せってい</h3>
        <button class="btn wide" data-act="mute">${Sound.muted ? '🔇 音：OFF' : '🔊 音：ON'}</button>
        <button class="btn wide" data-act="auto">正解したとき：${S.opt.autoNext ? '自動で次へ' : 'タップで次へ'}</button>
-       <button class="btn wide" data-act="timer">⏱ 戦闘の 制限時間：${S.opt.timer === false ? 'OFF（まちがえた ときだけ 攻撃される）' : 'ON'}</button>
+       <button class="btn wide" data-act="timer">⏱ タイムアタック：${taLevel() ? taLevel().name : 'OFF'}</button>
        <button class="btn wide" data-act="title">タイトルへ</button>
-       <button class="btn wide" data-act="memo">📝 メモ（直してほしい 所）${Memo.list().length ? `：${Memo.list().length}件` : ''}${Memo.fixedCount() ? `<small>✅ 修正済み ${Memo.fixedCount()}件</small>` : ''}</button>
-       <button class="btn wide" data-act="fab">📝 ボタン：${Memo.fabOn() ? '画面に 出す' : '隠す'}</button>
+       <button class="btn wide" data-act="memo">📝 メモ（直してほしい所）${Memo.list().length ? `：${Memo.list().length}件` : ''}${Memo.fixedCount() ? `<small>✅ 修正済み${Memo.fixedCount()}件</small>` : ''}</button>
+       <button class="btn wide" data-act="fab">📝 ボタン：${Memo.fabOn() ? '画面に出す' : '隠す'}</button>
        <button class="btn wide" data-act="dbg">🛠 不具合の記録（固まったとき）</button>
        <button class="btn wide danger" data-act="reset">記録をすべて消す</button>
        <button class="btn wide ghost" data-act="close">とじる</button>`,
       {
         mute: () => { Sound.setMuted(!Sound.muted); screenOptions(); },
         auto: () => { S.opt.autoNext = !S.opt.autoNext; save(); screenOptions(); },
-        timer: () => { S.opt.timer = S.opt.timer === false; save(); screenOptions(); },
+        timer: screenTimeAttack,
         title: () => { save(); screenTitle(); },
         dbg: screenDebugLog,
         memo: screenMemos,
@@ -852,18 +890,18 @@
                     <summary>${isWeak(q.id) ? `<span class="tag weak">あと${2 - s.f}回</span>` : '<span class="tag ok">克服</span>'} ${esc(q.q)}</summary>
                     <div class="rv-ans">⭕ ${esc(q.c[q.a])}</div>
                     <div class="rv-exp">${esc(q.e)}</div>
-                    <div class="small-note">まちがえた回数 ${s.w}</div>
+                    <div class="small-note">まちがえた回数${s.w}</div>
                   </details>`;
                 })
                 .join('')
           )
           .join('')
-      : `<p class="empty">${onlyWeak ? '苦手な問題はありません。すばらしい！' : 'まだ まちがえた問題はありません。'}</p>`;
+      : `<p class="empty">${onlyWeak ? '苦手な問題はありません。すばらしい！' : 'まだまちがえた問題はありません。'}</p>`;
     view(
       `<div class="page">
         <h2>📕 復習の書</h2>
         <p class="small-note">まちがえた問題は、戦闘で出やすくなります。続けて2回正解すると「克服」。</p>
-        ${window.MANUAL && window.MANUAL.length ? '<button class="btn wide" data-act="msearch">🔎 手技を 探す（手技まとめ・早見表）</button>' : ''}
+        ${window.MANUAL && window.MANUAL.length ? '<button class="btn wide" data-act="msearch">🔎 手技を探す（手技まとめ・早見表）</button>' : ''}
         <div class="row"><button class="btn small ${onlyWeak ? 'primary' : ''}" data-act="weak">苦手だけ</button><button class="btn small ${onlyWeak ? '' : 'primary'}" data-act="all">克服ずみも</button></div>
         ${body}
       </div>
@@ -883,7 +921,7 @@
         <div class="win">
           <div class="bag-head">${heroImg('hero-mid')}<div><b>${esc(S.name)}</b><br>${esc(title(S.lv))}</div></div>
           <table class="tbl">
-            <tr><td>レベル</td><td>${S.lv}（つぎまで ${xpNeed(S.lv) - S.xp}）</td></tr>
+            <tr><td>レベル</td><td>${S.lv}（つぎまで${xpNeed(S.lv) - S.xp}）</td></tr>
             <tr><td>HP</td><td>${S.hp} / ${maxHp()}</td></tr>
             <tr><td>整体力</td><td>${atk()}${S.atkBonus ? `（修行 +${S.atkBonus}）` : ''}</td></tr>
             <tr><td>ゴールド</td><td>${S.gold}</td></tr>
@@ -981,7 +1019,7 @@
     };
     Sound.bgm(kind === 'boss' ? 'boss' : 'battle');
     renderBattle();
-    battleMsg(`${kind === 'boss' ? '👑 ' : ''}${esc(e.name)} が あらわれた！`);
+    battleMsg(`${kind === 'boss' ? '👑 ' : ''}${esc(e.name)}があらわれた！`);
     B.raf = requestAnimationFrame(battleLoop);
     setTimeout(() => { if (B && !B.over) nextQuestion(); }, kind === 'boss' ? 1600 : 1000);
   }
@@ -994,7 +1032,7 @@
           <div class="enemy-name">${B.kind === 'boss' ? '👑 ' : B.kind === 'elite' ? '💀 ' : ''}${esc(B.e.name)}</div>
           <div class="ebars">
             ${hpBar(B.e.hp, B.e.hpMax, 'enemy-hp')}
-            <div class="bar gauge"><div class="fill" id="gauge"></div><span class="gauge-label">${S.opt.timer === false ? '制限時間 OFF' : '攻撃まで'}</span></div>
+            <div class="bar gauge"><div class="fill" id="gauge"></div><span class="gauge-label">${taLevel() ? `攻撃まで（${taLevel().name}）` : 'タイムアタック OFF'}</span></div>
           </div>
           <div class="enemy-sprite" id="enemy">${spriteImg(B.e.sprite, 'monster ' + B.kind)}</div>
           <div class="combo" id="combo"></div>
@@ -1074,9 +1112,10 @@
     B.last = now;
     if (!B.paused && !B.answered) {
       B.qElapsed += dt;
-      // 制限時間 OFF のときは 時間では 攻撃されない（まちがえたときだけ）
-      if (!B.frozenQ && S.opt.timer !== false) {
-        B.gauge += dt / B.e.gaugeTime;
+      // タイムアタック OFF のときは 時間では 攻撃されない（まちがえたときだけ）
+      const ta = taLevel();
+      if (!B.frozenQ && ta) {
+        B.gauge += dt / (B.e.gaugeTime * ta.mul);
         if (B.gauge >= 1) {
           B.gauge = 0;
           battleMsgFlash('⏰ 考えすぎた！');
@@ -1086,7 +1125,7 @@
     }
     const g = document.getElementById('gauge');
     if (g) {
-      g.style.width = clamp(B.gauge * 100, 0, 100) + '%';
+      g.style.width = (taLevel() ? clamp(B.gauge * 100, 0, 100) : 0) + '%'; // OFF の ときは 空の まま
       g.classList.toggle('danger', B.gauge > 0.75);
       g.classList.toggle('frozen', B.frozenQ);
     }
@@ -1115,7 +1154,7 @@
     B.paused = false;
     B.frozenQ = false;
     B.qElapsed = 0;
-    B.critWin = 3 + q.q.length * 0.06 + (has('hachimaki') ? 3 : 0);
+    B.critWin = 3 + q.q.length * 0.06 + (has('hachimaki') ? 3 : 0) + (has('buyuka') ? 3 : 0);
     document.getElementById('qtext').textContent = q.q;
     document.getElementById('qtag').innerHTML = review ? `<span class="tag rv">📕復習：${esc(topicOf(q))}</span>` : q.gen ? '<span class="tag">基礎</span>' : isWeak(q.id) ? '<span class="tag weak">苦手</span>' : '';
     B.choices.forEach((ch, k) => {
@@ -1187,7 +1226,7 @@
       B.combo = 0;
       Sound.sfx('wrong');
       if (has('scroll')) B.sp = Math.min(100, B.sp + 20);
-      head = `<div class="ph ng">❌ ざんねん… 隙を突かれた！</div><div class="ans-line">正解：<b>${esc(B.q.c[B.q.a])}</b></div>`;
+      head = `<div class="ph ng">❌ ざんねん…隙を突かれた！</div><div class="ans-line">正解：<b>${esc(B.q.c[B.q.a])}</b></div>`;
       setTimeout(() => enemyAttack(1.5), 250);
     }
     save();
@@ -1253,10 +1292,10 @@
     const list = manualPages(q);
     const done = () => { closeModal(); if (back) back(); };
     modal(
-      `<h3>📖 関係の ありそうな ページ</h3>
-       <p class="small-note">問題の 言葉が 出てくる ページを 探しました（文字の 読み取りなので、外れも あります）</p>
+      `<h3>📖 関係のありそうなページ</h3>
+       <p class="small-note">問題の言葉が出てくるページを探しました（文字の読み取りなので、外れもあります）</p>
        <div class="manual-list">${list.map((x) => `<button class="manual-thumb" data-act="open" data-arg="${x.p}"><img src="img/manual/${x.p}.jpg" alt="" loading="lazy"><small>${esc(x.b)} ${Number(x.p.replace(/\D/g, ''))}ページ・${x.hit.slice(0, 4).map(esc).join('、')}</small></button>`).join('')}</div>
-       <button class="btn wide ghost" data-act="search">🔎 ほかの 言葉で 探す</button>
+       <button class="btn wide ghost" data-act="search">🔎 ほかの言葉で探す</button>
        <button class="btn wide" data-act="close">とじる</button>`,
       {
         open: (pg) => manualFull(pg, () => manualView(q, back), done),
@@ -1285,13 +1324,13 @@
   // onBack：閉じたあとに 戻る 画面（無ければ 閉じるだけ）
   function manualSearch(onBack) {
     const close = () => { closeModal(); if (onBack) onBack(); };
-    const rows = (res) => (res === null ? '<p class="small-note">2文字以上 入れてください</p>'
-      : !res.length ? '<p class="small-note">見つかりませんでした。言葉を 変えて みてください</p>'
+    const rows = (res) => (res === null ? '<p class="small-note">2文字以上入れてください</p>'
+      : !res.length ? '<p class="small-note">見つかりませんでした。言葉を変えてみてください</p>'
       : `<div class="manual-list">${res.map((x) => `<button class="manual-thumb" data-act="open" data-arg="${x.p}"><img src="img/manual/${x.p}.jpg" alt="" loading="lazy"><small><b>${esc(manualName(x.p))}</b><br>${esc(x.snip)}</small></button>`).join('')}</div>`);
     const show = () => {
       modal(
-        `<h3>🔎 手技を 探す</h3>
-         <p class="small-note">手技まとめ・手技早見表の 文字から 探します。空白で 区切ると、すべて 含む ページだけ 出します（読み取りの 間違いも あります）</p>
+        `<h3>🔎 手技を探す</h3>
+         <p class="small-note">手技まとめ・手技早見表の文字から探します。空白で区切ると、すべて含むページだけ出します（読み取りの間違いもあります）</p>
          <input id="ms-in" class="name-in" type="search" placeholder="例：鵞足　腰仙関節　ショパール" value="${esc(manualQuery)}">
          <div id="ms-out">${rows(manualFind(manualQuery))}</div>
          <button class="btn wide" data-act="close">とじる</button>`,
@@ -1457,16 +1496,16 @@
     S.dayFought = true;
     const xp = b.e.xp;
     const gold = gainGold(Math.max(1, Math.round(b.e.gold * 0.35)));
-    const lines = [`${esc(b.e.name)} を たおした！`, `けいけんち +${xp}`, `💰 ${gold} ゴールド`];
+    const lines = [`${esc(b.e.name)}をたおした！`, `けいけんち +${xp}`, `💰 ${gold}ゴールド`];
     if (has('herbbag')) {
       const h = heal(maxHp() * 0.1);
-      if (h) lines.push(`👝 薬草袋で HP +${h}`);
+      if (h) lines.push(`👝 薬草袋でHP +${h}`);
     }
     if (b.kind === 'battle' && Math.random() < 0.3) {
       const k = pick(Object.keys(ITEMS));
       if ((S.items[k] || 0) < ITEM_MAX) {
         S.items[k] = (S.items[k] || 0) + 1;
-        lines.push(`${ITEMS[k].icon} ${ITEMS[k].name} を手に入れた`);
+        lines.push(`${ITEMS[k].icon} ${ITEMS[k].name}を手に入れた`);
       }
     }
     const ups = gainXp(xp);
@@ -1529,8 +1568,8 @@
         <h2>ちからつきた…</h2>
         <img class="chara face-big" src="${Chara.portrait(atHome ? STORY.LOOKS.mom : STORY.LOOKS.shisho, 120).toDataURL()}" alt="">
         <div class="win talk"><p>${atHome
-          ? '母さん「…気がついた？ 村の 人たちが ここまで 運んでくれたのよ。<br>無理しないで。帰ってきてくれたら、それでいいの。」'
-          : '師匠「…目が覚めたか。道場の 床で 悪いが、ひと晩 寝かせておいた。<br>倒れたのは 知識が 足りなかったからではない。まだ 身についていなかっただけじゃ。」'}</p></div>
+          ? '母さん「…気がついた？ 村の人たちがここまで運んでくれたのよ。<br>無理しないで。帰ってきてくれたら、それでいいの。」'
+          : '師匠「…目が覚めたか。道場の床で悪いが、ひと晩寝かせておいた。<br>倒れたのは知識が足りなかったからではない。まだ身についていなかっただけじゃ。」'}</p></div>
         <p class="small-note">ゴールドが半分（-${lost}）になり、ひと晩たった。<br>レベル・お守り・復習の書はそのまま。</p>
         <button class="btn primary wide" data-act="town">起きる</button>
       </div>`,
@@ -1540,7 +1579,7 @@
 
   // ================= お守り =================
   function relicReward(head, n, done) {
-    const pool = shuffle(Object.keys(RELICS).filter((r) => !has(r))).slice(0, n);
+    const pool = shuffle(relicPool().filter((r) => !has(r))).slice(0, n);
     if (!pool.length) {
       const g = gainGold(60);
       save();
@@ -1558,7 +1597,7 @@
           save();
           Sound.sfx('levelup');
           closeModal();
-          toast(`${RELICS[r].icon} ${RELICS[r].name} を手に入れた！`, 'gold');
+          toast(`${RELICS[r].icon} ${RELICS[r].name}を手に入れた！`, 'gold');
           done();
         },
       }
@@ -1584,10 +1623,10 @@
       `<div class="center-screen clear">
         <h2>STAGE CLEAR</h2>
         <p class="big">${esc(STAGES[stageIdx].place)}</p>
-        <p>分野「${esc(STAGES[stageIdx].topic)}」の病魔を はらった！</p>
-        ${STORY.PATIENTS[stageIdx] && first ? `<p>${esc(STORY.NAMES[STORY.PATIENTS[stageIdx].who])}の こわばりが 消えたようだ。<br>町で 会いに行こう！</p>` : ''}
-        ${first && layerEnd ? `<div class="win talk"><p>要石に 光が 戻った。${esc(LAYERS[layerOf(stageIdx)].name)}の 瘴気が 晴れていく…</p><p>${esc(STORY.LAYER_CLEAR[layerOf(stageIdx)] || '')}</p></div>` : ''}
-        ${first && stageIdx + 1 < STAGES.length ? `<p class="gold-text">🔓 ${esc(STAGES[stageIdx + 1].place)} へ行けるようになった</p>` : ''}
+        <p>分野「${esc(STAGES[stageIdx].topic)}」の病魔をはらった！</p>
+        ${STORY.PATIENTS[stageIdx] && first ? `<p>${esc(STORY.NAMES[STORY.PATIENTS[stageIdx].who])}のこわばりが消えたようだ。<br>町で会いに行こう！</p>` : ''}
+        ${first && layerEnd ? `<div class="win talk"><p>要石に光が戻った。${esc(LAYERS[layerOf(stageIdx)].name)}の瘴気が晴れていく…</p><p>${esc(STORY.LAYER_CLEAR[layerOf(stageIdx)] || '')}</p></div>` : ''}
+        ${first && stageIdx + 1 < STAGES.length ? `<p class="gold-text">🔓 ${esc(STAGES[stageIdx + 1].place)}へ行けるようになった</p>` : ''}
         <button class="btn primary wide" data-act="ok">つぎへ</button>
       </div>`,
       { ok: () => relicReward('ボスのたからもの', 3, finish) }
@@ -1603,7 +1642,7 @@
         <div class="stars"></div>
         <h2>六つの層、すべて制覇！</h2>
         ${heroImg('hero-big bob')}
-        <div class="win talk"><p>師匠「見事じゃ、${esc(S.name)}。<br>だが 道に 終わりはない。<br>手のひらで 学び続けよ。」</p></div>
+        <div class="win talk"><p>師匠「見事じゃ、${esc(S.name)}。<br>だが道に終わりはない。<br>手のひらで学び続けよ。」</p></div>
         <table class="tbl">
           <tr><td>レベル</td><td>${S.lv}</td></tr>
           <tr><td>答えた数</td><td>${st.answered}</td></tr>
@@ -1623,7 +1662,7 @@
     const s = S.run.stage;
     const lines = [];
     const g = gainGold(randi(18, 32) + s * 3);
-    lines.push(`💰 ${g} ゴールド`);
+    lines.push(`💰 ${g}ゴールド`);
     const k = pick(Object.keys(ITEMS));
     if ((S.items[k] || 0) < ITEM_MAX) {
       S.items[k] = (S.items[k] || 0) + 1;
@@ -1635,7 +1674,7 @@
     view(
       `${statusBar()}<div class="center-screen">
         <div class="chest open">🎁</div>
-        <div class="win"><p>宝箱を あけた！</p>${lines.map((l) => `<p>${l}</p>`).join('')}${relic ? '<p class="gold-text">…奥に まだ何か 光っている！</p>' : ''}</div>
+        <div class="win"><p>宝箱をあけた！</p>${lines.map((l) => `<p>${l}</p>`).join('')}${relic ? '<p class="gold-text">…奥にまだ何か光っている！</p>' : ''}</div>
         <button class="btn primary wide" data-act="ok">${relic ? 'しらべる' : 'すすむ'}</button>
       </div>`,
       { ok: () => (relic ? relicReward('宝箱の奥のお守り', 2, done) : done()) }
@@ -1645,14 +1684,14 @@
   // who: { title, line }（休憩所の 人の 名前と ひとこと）
   function nodeShop(done, who = {}) {
     const s = S.run.stage;
-    const shopRelic = S.run.shopRelic === undefined ? pick(Object.keys(RELICS).filter((r) => !has(r))) || null : S.run.shopRelic;
+    const shopRelic = S.run.shopRelic === undefined ? pick(relicPool().filter((r) => !has(r))) || null : S.run.shopRelic;
     S.run.shopRelic = shopRelic;
     const relicPrice = 90 + s * 6;
     const render = () => {
       view(
         `${statusBar()}<div class="page">
-          <h2>${who.title || '🛒 行商人の 屋台'}</h2>
-          <div class="win talk"><p>${who.line || '行商人「おや、こんな 奥で 人に 会うとはね。見ていくかい？」'}</p></div>
+          <h2>${who.title || '🛒 行商人の屋台'}</h2>
+          <div class="win talk"><p>${who.line || '行商人「おや、こんな奥で人に会うとはね。見ていくかい？」'}</p></div>
           ${Object.keys(ITEMS)
             .map((k) => {
               const it = ITEMS[k];
@@ -1690,7 +1729,7 @@
             if (r === 'heart') S.hp += 15;
             S.run.shopRelic = null;
             Sound.sfx('levelup');
-            toast(`${RELICS[r].icon} ${RELICS[r].name} を手に入れた！`, 'gold');
+            toast(`${RELICS[r].icon} ${RELICS[r].name}を手に入れた！`, 'gold');
             save();
             render();
           },
@@ -1716,7 +1755,7 @@
         `${statusBar()}<div class="page">
           <h2>${head}</h2>
           ${n === 0 && intro ? `<div class="win talk"><p>${intro}</p></div>` : ''}
-          ${count > 1 ? `<p class="small-note">${n + 1} / ${count} 問目</p>` : ''}
+          ${count > 1 ? `<p class="small-note">${n + 1} / ${count}問目</p>` : ''}
           <div class="qbox calm"><div class="qmeta"><span class="tag">${esc(topicOf(q))}</span>${isWeak(q.id) ? '<span class="tag weak">苦手</span>' : ''}</div><div class="qtext">${esc(q.q)}</div></div>
           <div class="choices">${ch.map((c, k) => `<button class="choice in" style="animation-delay:${k * 60}ms" data-act="ans" data-arg="${k}">${esc(c.text)}</button>`).join('')}</div>
           <div id="calm-res"></div>
@@ -1767,8 +1806,8 @@
     const s = S.run ? S.run.stage : S.unlocked;
     let gained = 0;
     calmQuiz({
-      head: opts.head || (shrine ? '🗿 石板の 問い' : '🥋 師匠の稽古'),
-      intro: opts.intro || (shrine ? '石板に 文字が 浮かび上がった。…問いかけて くるようだ。' : '師匠「苦手なところから 突くぞ。覚悟せい。」'),
+      head: opts.head || (shrine ? '🗿 石板の問い' : '🥋 師匠の稽古'),
+      intro: opts.intro || (shrine ? '石板に文字が浮かび上がった。…問いかけてくるようだ。' : '師匠「苦手なところから突くぞ。覚悟せい。」'),
       count: 3,
       source: calmSource(s),
       onAnswer: (ok) => {
@@ -1779,15 +1818,15 @@
       },
       onDone: (correct) => {
         const ups = gainXp(gained);
-        let msg = `3問中 ${correct}問 正解。`;
+        let msg = `3問中${correct}問正解。`;
         if (correct === 3) {
           S.atkBonus++;
-          msg += '<br><b class="gold-text">整体力が 1 上がった！</b>';
+          msg += '<br><b class="gold-text">整体力が1上がった！</b>';
           Sound.sfx('levelup');
         }
         save();
         modal(
-          `<div class="win talk"><p>${rest ? (correct === 3 ? '「お見事！ たいしたもんだ。」' : '「まだまだ これからだね。」') : shrine ? (correct === 3 ? '石板が 静かに 光った。' : '石板の 光が 消えた。') : `師匠「${correct === 3 ? '見事じゃ。' : correct ? 'まだまだ じゃな。' : '…復習の書を 読み直せ。'}」`}</p><p>${msg}</p></div>
+          `<div class="win talk"><p>${rest ? (correct === 3 ? '「お見事！ たいしたもんだ。」' : '「まだまだこれからだね。」') : shrine ? (correct === 3 ? '石板が静かに光った。' : '石板の光が消えた。') : `師匠「${correct === 3 ? '見事じゃ。' : correct ? 'まだまだじゃな。' : '…復習の書を読み直せ。'}」`}</p><p>${msg}</p></div>
            <button class="btn primary wide" data-act="ok">つぎへ</button>`,
           { ok: () => { closeModal(); showLevelUps(ups, done); } }
         );
@@ -1804,7 +1843,7 @@
       view(
         `${statusBar()}<div class="center-screen">
           <div class="chest">⛲</div>
-          <div class="win talk"><p>すんだ泉が わいている。<br>手をひたすと、体が かるくなった。</p></div>
+          <div class="win talk"><p>すんだ泉がわいている。<br>手をひたすと、体がかるくなった。</p></div>
           <button class="btn primary wide" data-act="ok">のむ（HP +50%）</button>
         </div>`,
         {
@@ -1812,7 +1851,7 @@
             const h = heal(maxHp() * 0.5);
             Sound.sfx('heal');
             save();
-            toast(`HPが ${h} 回復した`);
+            toast(`HPが${h}回復した`);
             done();
           },
         }
@@ -1823,8 +1862,8 @@
       view(
         `${statusBar()}<div class="center-screen">
           <div class="chest">🧙</div>
-          <div class="win talk"><p>あやしい商人「ヒッヒ…おまえさんの 体力と、わしの お守り。取り替えっこ しないかね？」</p></div>
-          <button class="btn primary wide" data-act="yes" ${canPay ? '' : 'disabled'}>HP ${cost} と交換する</button>
+          <div class="win talk"><p>あやしい商人「ヒッヒ…おまえさんの体力と、わしのお守り。取り替えっこしないかね？」</p></div>
+          <button class="btn primary wide" data-act="yes" ${canPay ? '' : 'disabled'}>HP ${cost}と交換する</button>
           <button class="btn wide" data-act="no">ことわる</button>
         </div>`,
         {
@@ -1840,19 +1879,19 @@
     } else if (kind === 'stone') {
       calmQuiz({
         head: '🗿 なぞの石碑',
-        intro: '古い石碑に 問いが きざまれている。<br>正しく答えると、石碑が 何かを くれるらしい…',
+        intro: '古い石碑に問いがきざまれている。<br>正しく答えると、石碑が何かをくれるらしい…',
         count: 1,
         source: calmSource(s),
         onAnswer: (ok) => {
-          if (!ok) return '石碑は 静かなままだ…';
+          if (!ok) return '石碑は静かなままだ…';
           const g = gainGold(25 + s * 4);
           const k = pick(Object.keys(ITEMS));
-          let t = `💰 ${g} ゴールド`;
+          let t = `💰 ${g}ゴールド`;
           if ((S.items[k] || 0) < ITEM_MAX) {
             S.items[k] = (S.items[k] || 0) + 1;
             t += ` と ${ITEMS[k].icon}${ITEMS[k].name}`;
           }
-          return `石碑が光った！ ${t} を手に入れた`;
+          return `石碑が光った！ ${t}を手に入れた`;
         },
         onDone: done,
       });
@@ -1860,7 +1899,7 @@
       let gained = 0;
       calmQuiz({
         head: '🧘 修行僧の三本勝負',
-        intro: '修行僧「わしと 三本勝負じゃ。全部 当てたら、秘蔵の お守りを やろう。」',
+        intro: '修行僧「わしと三本勝負じゃ。全部当てたら、秘蔵のお守りをやろう。」',
         count: 3,
         source: calmSource(s),
         onAnswer: (ok) => {
@@ -1898,13 +1937,13 @@
     save, view, modal, closeModal, toast, statusBar, pick, shuffle, rand, randi,
     maxHp, atk, heal, gainGold, gainXp, showLevelUps, relicReward, calmQuiz, calmSource, training,
     recordAnswer, isWeak, seenCount: () => ALLQ.filter((q) => S.qs[q.id] && S.qs[q.id].n > 0).length,
-    ITEMS, RELICS, ITEM_MAX, STAGES, AREAS, ALLQ, WORDS,
+    ITEMS, RELICS, relicPool, ITEM_MAX, STAGES, AREAS, ALLQ, WORDS,
     screenGate, screenMap, screenReview, screenBag, screenOptions, setStageTheme, ending,
     tipOnce, startRun, fieldBattle, dungeonBattle, stageClear, dungeonChest, nodeShop, nodeEvent, layerOf, equipped, hasFlaw, passTime, hourNow, isNight, clockText,
   };
   screenTitle();
 
   // テスト用に一部を外へ出す
-  DBG.probe(() => (S ? `${S.where}/${S.town}/${S.day}日目 ${Math.floor((S.min || 0) / 60)}時` : 'タイトル'));
+  DBG.probe(() => (S ? `${S.where}/${S.town}/${S.day}日目${Math.floor((S.min || 0) / 60)}時` : 'タイトル'));
   window.__6sq = { get S() { return S; }, get B() { return B; }, pickQuestion, makeEnemy, STAGES, ALLQ };
 })();

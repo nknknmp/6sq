@@ -33,10 +33,10 @@
     agency: { label: '結婚相談所', roof: '#f4a0c4', wall: '#fff0f8' },
     hospital: { label: '病院', roof: '#9fd0e8', wall: '#ffffff' },
     minka: { label: '', roof: '#a8b8c8', wall: '#f6f6fa' },
-    hut: { label: '山奥の 小屋', roof: '#8a7a5a', wall: '#efe6d0' },
+    hut: { label: '山奥の小屋', roof: '#8a7a5a', wall: '#efe6d0' },
     super: { label: 'スーパー', roof: '#8cc48c', wall: '#fffaf0' },
     apart: { label: 'ユビサキ荘', roof: '#8a98b8', wall: '#fff8e8' },
-    mutsu: { label: '無痛院 出張所', roof: '#e8e8f0', wall: '#ffffff' },
+    mutsu: { label: '無痛院出張所', roof: '#e8e8f0', wall: '#ffffff' },
     koban: { label: '交番', roof: '#5a6a9a', wall: '#ffffff' },
     flower: { label: '花屋', roof: '#8cc4a0', wall: '#fffaf0' },
     genhome: { label: '', roof: '#a8b8c8', wall: '#f6f6fa' },
@@ -106,9 +106,9 @@
     // 限界集落の 出張カーは 3日おきの 昼間だけ
     if (M.town.id === 'genkai' && type === 'shop') {
       const d = S().day;
-      if (d % 3 !== 0) return `出張カーは 3日おきに 来る。今日は 来ない 日だ。（つぎは ${d + (3 - (d % 3))}日目）`;
+      if (d % 3 !== 0) return `出張カーは3日おきに来る。今日は来ない日だ。（つぎは${d + (3 - (d % 3))}日目）`;
       const h = G.hourNow();
-      if (h < 9 || h >= 16) return '出張カーは 9:00〜16:00 だけ 停まっている。';
+      if (h < 9 || h >= 16) return '出張カーは9:00〜16:00だけ停まっている。';
       return '';
     }
     const hrs = (M.town.id === 'village' && ST.HOURS_VILLAGE[type]) || ST.HOURS[type];
@@ -116,7 +116,7 @@
     const h = G.hourNow();
     if (h >= hrs[0] && h < hrs[1]) return '';
     const f = (x) => `${x % 24}:00`;
-    return `「準備中」の 札が かかっている。（${f(hrs[0])}〜${f(hrs[1])}）${M.town.id === 'village' && type === 'shop' ? '<br>…田舎の 店は 閉まるのが 早い。' : ''}`;
+    return `「準備中」の札がかかっている。（${f(hrs[0])}〜${f(hrs[1])}）${M.town.id === 'village' && type === 'shop' ? '<br>…田舎の店は閉まるのが早い。' : ''}`;
   }
   const THEME = {
     rural: { g1: '#cfe8b8', g2: '#c4e0ac', road: '#ecdcbc', border: 'tree' },
@@ -288,14 +288,14 @@
 
   // 店番などの 見た目（村では 知り合いが 店に いる）
   const CLERK = {
-    shop: { name: 'よろず屋の 店員', look: { skin: '#f6d6bc', hair: '#5a3a2a', style: 'short', outfit: '#f5d48f', pants: '#7a5a3a', extra: 'apron' } },
+    shop: { name: 'よろず屋の店員', look: { skin: '#f6d6bc', hair: '#5a3a2a', style: 'short', outfit: '#f5d48f', pants: '#7a5a3a', extra: 'apron' } },
     realestate: { name: '不動産屋', look: { skin: '#f3cfae', hair: '#2a2a3a', style: 'short', outfit: '#5a6a8a', pants: '#2a2a3a', extra: 'glasses' } },
-    bar: { name: 'バーの マスター', look: { skin: '#f3cfae', hair: '#2a2a2a', style: 'short', outfit: '#2a2a3a', pants: '#2a2a3a', extra: 'glasses' } },
-    books: { name: '本屋の 店員', look: { skin: '#fde8d7', hair: '#6a4a3a', style: 'bob', outfit: '#c8d8a8', pants: '#5a6a4a', extra: 'glasses' } },
-    used: { name: '中古屋の 店主', look: { skin: '#eec39e', hair: '#8a8a8a', style: 'bald', outfit: '#a8a070', pants: '#5a5040', extra: 'beard', beardColor: '#9a9a9a' } },
-    gas: { name: 'スタンドの 店員', look: { skin: '#fde8d7', hair: '#3a3a3a', style: 'short', outfit: '#e86a6a', pants: '#3a3a5a', extra: 'hat', extraColor: '#e86a6a' } },
-    inn: { name: '宿の おかみ', look: { skin: '#f6dcc6', hair: '#4a2a2a', style: 'bun', outfit: '#d89070', pants: '#7a4a3a', extra: 'apron', eye: 'smile' } },
-    super: { name: 'レジの 店員', look: { skin: '#fde8d7', hair: '#5a3a2a', style: 'bob', outfit: '#8cc48c', pants: '#4a5a4a', extra: 'apron' } },
+    bar: { name: 'バーのマスター', look: { skin: '#f3cfae', hair: '#2a2a2a', style: 'short', outfit: '#2a2a3a', pants: '#2a2a3a', extra: 'glasses' } },
+    books: { name: '本屋の店員', look: { skin: '#fde8d7', hair: '#6a4a3a', style: 'bob', outfit: '#c8d8a8', pants: '#5a6a4a', extra: 'glasses' } },
+    used: { name: '中古屋の店主', look: { skin: '#eec39e', hair: '#8a8a8a', style: 'bald', outfit: '#a8a070', pants: '#5a5040', extra: 'beard', beardColor: '#9a9a9a' } },
+    gas: { name: 'スタンドの店員', look: { skin: '#fde8d7', hair: '#3a3a3a', style: 'short', outfit: '#e86a6a', pants: '#3a3a5a', extra: 'hat', extraColor: '#e86a6a' } },
+    inn: { name: '宿のおかみ', look: { skin: '#f6dcc6', hair: '#4a2a2a', style: 'bun', outfit: '#d89070', pants: '#7a4a3a', extra: 'apron', eye: 'smile' } },
+    super: { name: 'レジの店員', look: { skin: '#fde8d7', hair: '#5a3a2a', style: 'bob', outfit: '#8cc48c', pants: '#4a5a4a', extra: 'apron' } },
     onsen: { name: '番台さん', look: { skin: '#f6dcc6', hair: '#e8e6ef', style: 'bun', outfit: '#e890a8', pants: '#7a4a5a', eye: 'smile' } },
     yamiichi: { name: 'あやしい男', look: { skin: '#e6b48f', hair: '#2a2a2a', style: 'spiky', outfit: '#3a3a4a', pants: '#2a2a2a', extra: 'hat', extraColor: '#2a2a2a' } },
   };
@@ -340,7 +340,7 @@
         hosts: [host(town.id === 'village' ? 'yasuda' : 'clerk', 5, 2)],
       };
       case 'bar': return {
-        name: town.id === 'village' ? 'スナック みどり' : 'バー', floor: 'dark', wall: '#5a4a6a',
+        name: town.id === 'village' ? 'スナックみどり' : 'バー', floor: 'dark', wall: '#5a4a6a',
         items: [it('bottles', 1, 0, 6), it('counter', 1, 3, 6), it('stool', 2, 4), it('stool', 4, 4), it('stool', 6, 4), it('table', 8, 5), it('plant', 8, 2)],
         hosts: [host(town.id === 'village' ? 'midori' : 'clerk', 3, 2)],
       };
@@ -350,7 +350,7 @@
         hosts: [host(town.id === 'hijino' ? 'shiori' : 'clerk', 4, 2)],
       };
       case 'hut': return {
-        name: '山奥の 小屋', floor: 'wood', wall: '#d8c8a8',
+        name: '山奥の小屋', floor: 'wood', wall: '#d8c8a8',
         items: [it('shelf', 1, 2, 2), it('table', 3, 4, 2, 2), it('futon', 7, 2, 2, 2)],
         hosts: [],
         guests: ST.GENKAI_ROOMS.hut.guests,
@@ -387,20 +387,20 @@
         hosts: [host('clerk', 5, 3)],
       };
       case 'agency': return {
-        name: '結婚相談所 えにし', floor: 'wood', wall: '#fff0f6',
+        name: '結婚相談所えにし', floor: 'wood', wall: '#fff0f6',
         items: [it('window', 1, 0, 2), it('window', 7, 0, 2), it('desk', 3, 3, 4), it('sofa', 1, 5, 2), it('sofa', 7, 5, 2), it('plant', 1, 2), it('plant', 8, 2)],
         hosts: [host('ohana', 5, 2)],
       };
       case 'rental': return mine
         ? { name: '★わが整体院', floor: 'wood', wall: '#f2fff6', items: [it('tbed', 4, 3, 2, 1, { act: 'home' }), it('shelf', 1, 2, 2), it('plant', 8, 2), it('rug', 3, 5, 4)], hosts: [] }
-        : { name: '貸しスペース', floor: 'wood', wall: '#f2f2f2', items: [it('sign', 5, 3, 1, 1, { act: 'sign', text: '「貸しスペース あります。お問い合わせは 不動産屋へ」' })], hosts: [] };
+        : { name: '貸しスペース', floor: 'wood', wall: '#f2f2f2', items: [it('sign', 5, 3, 1, 1, { act: 'sign', text: '「貸しスペースあります。お問い合わせは不動産屋へ」' })], hosts: [] };
       case 'house': return mine
         ? {
           name: '★わが家（整体院）', floor: 'wood', wall: '#fffaf0',
           items: [it('window', 2, 0, 2), it('window', 6, 0, 2), it('bed', 1, 2, 1, 2, { act: 'home' }), it('tbed', 4, 2, 2, 1, { act: 'home' }), it('table', 7, 4, 2), it('plant', 8, 2), it('rug', 3, 5, 3)],
           hosts: s.mom === 'myhouse' ? [host('mom', 6, 3, { as: 'momHouse' })] : [],
         }
-        : { name: '空き家', floor: 'wood', wall: '#eeeae0', items: [it('sign', 5, 3, 1, 1, { act: 'sign', text: (town.freeHome ? '「ご自由に お使い ください」の 札。お値段は 0 ゴールド。（村長の家へ）' : `「売り家」の 札。お値段 ${priceOf(ST.HOMES[5].price).toLocaleString()} ゴールド。（不動産屋へ）`) })], hosts: [] };
+        : { name: '空き家', floor: 'wood', wall: '#eeeae0', items: [it('sign', 5, 3, 1, 1, { act: 'sign', text: (town.freeHome ? '「ご自由にお使いください」の札。お値段は0ゴールド。（村長の家へ）' : `「売り家」の札。お値段${priceOf(ST.HOMES[5].price).toLocaleString()}ゴールド。（不動産屋へ）`) })], hosts: [] };
     }
     return { name: '', floor: 'wood', wall: '#eee', items: [], hosts: [] };
   }
@@ -477,7 +477,7 @@
         hosts: [host(village ? 'yasuda' : 'clerk', 5, 3)],
       };
       case 'bar': return {
-        name: village ? 'スナック みどり' : 'バー', atlas: true, wallArt: 'wall_purple', floorArt: 'floor_bar',
+        name: village ? 'スナックみどり' : 'バー', atlas: true, wallArt: 'wall_purple', floorArt: 'floor_bar',
         items: [
           it('bottles', 5, 2, 2, 1, { img: 'g_drinks' }), it('bottles', 7, 2, 2, 1, { img: 'g_drinks' }),
           it('counter', 1, 4, 2, 1, { img: 'g_cnt_l' }), it('counter', 3, 4, 1, 1, { img: 'g_cnt_m' }), it('counter', 4, 4, 1, 1, { img: 'g_cnt_m' }), it('counter', 5, 4, 1, 1, { img: 'g_cnt_m' }), it('counter', 6, 4, 1, 1, { img: 'g_cnt_r' }),
@@ -492,11 +492,11 @@
           it('tbed', 4, 3, 2, 1, { img: 'oldtbed', act: 'home' }), it('shelf', 1, 2, 2, 1, { img: 'bookshelf' }), it('plant', 8, 2, 1, 1, { img: 'l_plant' }),
         ], hosts: [] }
         : { name: '貸しスペース', atlas: true, wallArt: 'wall_yellow', floorArt: 'floor_house', items: [
-          it('sign', 5, 3, 1, 1, { img: 'c_board', act: 'sign', text: '「貸しスペース あります。お問い合わせは 不動産屋へ」' }),
+          it('sign', 5, 3, 1, 1, { img: 'c_board', act: 'sign', text: '「貸しスペースあります。お問い合わせは不動産屋へ」' }),
         ], hosts: [] };
       // 山奥ニートの 小屋：本棚・台所・こたつ・ふとん。住人は ケイ（限界集落）
       case 'hut': return {
-        name: '山奥の 小屋', atlas: true, wallArt: 'wall_cream', floorArt: 'floor_house',
+        name: '山奥の小屋', atlas: true, wallArt: 'wall_cream', floorArt: 'floor_house',
         items: [
           it('shelf', 1, 2, 2, 1, { img: 'bookshelf' }),
           it('kitchen', 4, 2, 1, 1, { img: 'stove' }), it('kitchen', 5, 2, 1, 1, { img: 'sink' }), it('kitchen', 6, 2, 1, 1, { img: 'fridge' }),
@@ -518,7 +518,7 @@
           hosts: s.mom === 'myhouse' ? [host('mom', 6, 3, { as: 'momHouse' })] : [],
         }
         : { name: '空き家', atlas: true, wallArt: 'wall_cream', floorArt: 'floor_house', items: [
-          it('sign', 5, 3, 1, 1, { img: 'c_board', act: 'sign', text: (town.freeHome ? '「ご自由に お使い ください」の 札。お値段は 0 ゴールド。（村長の家へ）' : `「売り家」の 札。お値段 ${priceOf(ST.HOMES[5].price).toLocaleString()} ゴールド。（不動産屋へ）`) }),
+          it('sign', 5, 3, 1, 1, { img: 'c_board', act: 'sign', text: (town.freeHome ? '「ご自由にお使いください」の札。お値段は0ゴールド。（村長の家へ）' : `「売り家」の札。お値段${priceOf(ST.HOMES[5].price).toLocaleString()}ゴールド。（不動産屋へ）`) }),
         ], hosts: [] };
       // 病院（14×10）：受付の 奥に 看護師。ベッドが 3つ（入院中の 母さん・患者さん）。待合の いすと 患者さん
       case 'hospital': {
@@ -600,7 +600,7 @@
       };
       // ゲンの 実家：茶の間に 両親。交番に 相談した あとは ゲンも いる
       case 'genhome': return {
-        name: 'ゲンの 家', atlas: true, wallArt: 'wall_cream', floorArt: 'tatami2',
+        name: 'ゲンの家', atlas: true, wallArt: 'wall_cream', floorArt: 'tatami2',
         items: [
           it('shelf', 1, 2, 2, 1, { img: 'bookshelf' }), it('tv', 4, 2, 1, 1, { img: 'tv', act: 'tv' }), it('shelf', 8, 2, 1, 1, { img: 'tansu' }),
           it('table', 4, 4, 2, 2, { img: 'chabudai' }), it('plant', 8, 6, 1, 1, { img: 'j_bonsai_l' }),
@@ -723,7 +723,7 @@
     if (item.act === 'home') return homeMenu();
     if (item.act === 'sign') return talk([['sys', esc(item.text)]]);
     if (item.say) return talk(item.say.lines.map((t) => [item.say.who === 'sys' ? 'sys' : { name: item.say.who, look: item.look }, t]));
-    if (item.act === 'stairs') return talk([['sys', '2階は 客室だ。泊まるなら 宿の おかみに 声を かけよう。']]);
+    if (item.act === 'stairs') return talk([['sys', '2階は客室だ。泊まるなら宿のおかみに声をかけよう。']]);
     if (item.act && HOME_ACTS[item.act]) return HOME_ACTS[item.act]();
     // カウンター・机の 向こうの 人
     // 店員は カウンターの 1歩 奥に 立つので、2〜3マス 先まで 探す
@@ -733,7 +733,7 @@
         if (n2) return n2.folk ? talkNpc(n2) : hostAction(n2);
       }
     }
-    const LOOKAT = { shelf: '棚に いろいろ 並んでいる。', plant: '観葉植物だ。よく 手入れされている。', sofa: 'ふかふかの ソファだ。', bed: '空いている ベッドだ。', crate: '木箱だ。中身は… 見ない ほうが よさそうだ。', bath: 'あったかそうな お湯だ。入るなら 番台さんに。', table: 'テーブルだ。', tbed: '施術用の ベッドだ。', curtain: '仕切りの カーテンだ。' };
+    const LOOKAT = { shelf: '棚にいろいろ並んでいる。', plant: '観葉植物だ。よく手入れされている。', sofa: 'ふかふかのソファだ。', bed: '空いているベッドだ。', crate: '木箱だ。中身は…見ないほうがよさそうだ。', bath: 'あったかそうなお湯だ。入るなら番台さんに。', table: 'テーブルだ。', tbed: '施術用のベッドだ。', curtain: '仕切りのカーテンだ。' };
     if (LOOKAT[item.k]) talk([['sys', LOOKAT[item.k]]]);
   }
 
@@ -770,23 +770,23 @@
   function mailbox(b) {
     const s = S();
     const mine = b.type === 'mom' || (b.type === s.home && false) || (s.home.town === M.town.id && ST.HOMES[s.home.tier].where === b.type);
-    if (!mine) return talk([['sys', 'よその 家の 郵便受けだ。…のぞくのは やめておこう。']]);
+    if (!mine) return talk([['sys', 'よその家の郵便受けだ。…のぞくのはやめておこう。']]);
     const city = M.town.theme === 'city' || M.town.theme === 'shitamachi';
     const pool = (city ? ST.MAIL.city : ST.MAIL.village).filter((m) => !m.need || m.need(s));
     const m = G.pick(pool);
     G.passTime(2);
-    talk([['sys', '郵便受けを のぞいた。'], ...m.lines.map((t) => ['sys', t])]);
+    talk([['sys', '郵便受けをのぞいた。'], ...m.lines.map((t) => ['sys', t])]);
   }
 
   // 民家：地下座敷に 病魔に とりつかれた ケンゴさんが いる。近くの ヤエが 事情を 話してくれる
   function minkaTalk() {
     if (M.town.id === 'genkai') return talk([['sys', G.pick(ST.GENKAI_MINKA)]]);
-    if (M.town.id !== 'village') return G.toast('だれかの 家だ。');
+    if (M.town.id !== 'village') return G.toast('だれかの家だ。');
     talk([
-      ['sys', '戸は 固く 閉まっている。…家の 床下から、低い 声が 聞こえる。'],
-      ['sys', '「ウォォ…… ウォォォ……」'],
-      ['hero', '…人の 声？'],
-      ['sys', '（となりで 洗濯物を 干している 人に 聞いてみよう）'],
+      ['sys', '戸は固く閉まっている。…家の床下から、低い声が聞こえる。'],
+      ['sys', '「ウォォ……ウォォォ……」'],
+      ['hero', '…人の声？'],
+      ['sys', '（となりで洗濯物を干している人に聞いてみよう）'],
     ]);
   }
 
@@ -796,15 +796,15 @@
     const cop = { name: ST.NAMES.police, look: ST.LOOKS.police };
     const knows = s.quests.misaki1 || s.flags.genRelapsed || s.quests.gen1;
     const chat = () => talk([[cop, G.pick(ST.KOBAN.chat)]]);
-    if (!knows || s.flags.genReported != null) return talk([['sys', 'ユビサキ町 交番。'], [cop, G.pick(ST.KOBAN.chat)]]);
-    talk([['sys', 'ユビサキ町 交番。'], [cop, 'はい、どうしました？'], { choices: [
-      ['つきまといの 相談を する', () => talk([...ST.KOBAN.report.map(([w, t]) => [w === 'cop' ? cop : w, t]), { fn: () => {
+    if (!knows || s.flags.genReported != null) return talk([['sys', 'ユビサキ町交番。'], [cop, G.pick(ST.KOBAN.chat)]]);
+    talk([['sys', 'ユビサキ町交番。'], [cop, 'はい、どうしました？'], { choices: [
+      ['つきまといの相談をする', () => talk([...ST.KOBAN.report.map(([w, t]) => [w === 'cop' ? cop : w, t]), { fn: () => {
         s.flags.genReported = s.day;
         s.flags.stalkerWarned = true; // ミサキの 依頼・タクミの 手紙の 返事にも 効く
         if (s.quests.gen1 === 'active') s.quests.gen1 = 'refused';
         G.save();
       } }], () => { NPCS = NPCS.filter((n) => n.id !== 'gen'); })],
-      ['世間話を する', chat],
+      ['世間話をする', chat],
       ['やめる', () => {}],
     ] }]);
   }
@@ -820,33 +820,33 @@
       const shows = ST.TV_SHOWS.filter((t) => !t.need || t.need(s));
       const t = G.pick(shows);
       G.passTime(15);
-      return talk([['sys', `テレビを つけた。…<b>${esc(t.title)}</b>を やっている。`], ...t.lines.map(([who, text]) => [who === 'sys' ? 'sys' : { name: who, look: { skin: '#f3cfae', hair: '#3a3a4a', style: 'short', outfit: '#5a6a9a', pants: '#3a3a5a' } }, text])]);
+      return talk([['sys', `テレビをつけた。…<b>${esc(t.title)}</b>をやっている。`], ...t.lines.map(([who, text]) => [who === 'sys' ? 'sys' : { name: who, look: { skin: '#f3cfae', hair: '#3a3a4a', style: 'short', outfit: '#5a6a9a', pants: '#3a3a5a' } }, text])]);
     },
-    tansu: () => talk([['sys', '古い たんす。いちばん 上の 引き出しに、母さんの 施術着が きれいに たたんで しまってある。']]),
-    fridge: () => talk([['sys', '冷蔵庫。…中は ほとんど からっぽだ。たまごが 2つ。']]),
+    tansu: () => talk([['sys', '古いたんす。いちばん上の引き出しに、母さんの施術着がきれいにたたんでしまってある。']]),
+    fridge: () => talk([['sys', '冷蔵庫。…中はほとんどからっぽだ。たまごが2つ。']]),
     futon: () => (G.hourNow() < 18
-      ? talk([['sys', '自分の ふとんだ。うすくて、ちょっと せんべいぶとん。'], ['sys', `（眠れるのは 18:00 から。いまは ${G.clockText()}）`]])
-      : talk([['sys', '自分の ふとん。'], { choices: [['💤 眠る（つぎの日へ・HP全回復）', () => sleep('mom', 0)], ['やめる', () => {}]] }])),
+      ? talk([['sys', '自分のふとんだ。うすくて、ちょっとせんべいぶとん。'], ['sys', `（眠れるのは18:00から。いまは${G.clockText()}）`]])
+      : talk([['sys', '自分のふとん。'], { choices: [['💤 眠る（つぎの日へ・HP全回復）', () => sleep('mom', 0)], ['やめる', () => {}]] }])),
     kitchen: () => {
       const s = S();
-      if (s.flags.ateDay === s.day) return talk([['sys', '小さな 台所。なべは もう からっぽだ。']]);
+      if (s.flags.ateDay === s.day) return talk([['sys', '小さな台所。なべはもうからっぽだ。']]);
       s.flags.ateDay = s.day;
       const h = G.heal(G.maxHp() * 0.2);
       G.passTime(20);
       G.save();
       const line = s.mom === 'home'
-        ? 'なべに きのうの 煮物が 少し 残っている。'
-        : '戸だなの 乾パンを かじった。…母さんの 煮物が 食べたい。';
+        ? 'なべにきのうの煮物が少し残っている。'
+        : '戸だなの乾パンをかじった。…母さんの煮物が食べたい。';
       Sound.sfx('heal');
-      return talk([['sys', line], ['sys', `HPが ${h} 回復した。`]]);
+      return talk([['sys', line], ['sys', `HPが${h}回復した。`]]);
     },
-    oldtbed: () => talk([['sys', '母さんの 施術ベッド。白い 布が かけてある。'], ['sys', '村の 人たちは みんな、ここで 母さんに 体を ほぐしてもらっていた。…いつか また 使えるように しておこう。']]),
-    chabudai: () => talk([['sys', 'ちゃぶ台。すみっこに、子どもの ころ 彫った 落書きが 残っている。']]),
-    photo: () => talk([['sys', '壁の 写真。若い 母さんと、小さい ころの 自分。後ろで ゲンサイ先生が 腕を 組んでいる。'], ['sys', '…写真の すみに、白い 服の 若い 男が 半分だけ 写っている。']]),
+    oldtbed: () => talk([['sys', '母さんの施術ベッド。白い布がかけてある。'], ['sys', '村の人たちはみんな、ここで母さんに体をほぐしてもらっていた。…いつかまた使えるようにしておこう。']]),
+    chabudai: () => talk([['sys', 'ちゃぶ台。すみっこに、子どものころ彫った落書きが残っている。']]),
+    photo: () => talk([['sys', '壁の写真。若い母さんと、小さいころの自分。後ろでゲンサイ先生が腕を組んでいる。'], ['sys', '…写真のすみに、白い服の若い男が半分だけ写っている。']]),
     homeShelf: () => {
-      const opts = ST.HOME_BOOKS.map((b) => [`📖 ${esc(b.title)}<small>（${esc(b.owner)}の 本）</small>`, () => { G.passTime(10); talk([['sys', `<b>『${esc(b.title)}』</b>`], ...b.pages.map((t) => ['sys', esc(t)])], HOME_ACTS.homeShelf); }]);
+      const opts = ST.HOME_BOOKS.map((b) => [`📖 ${esc(b.title)}<small>（${esc(b.owner)}の本）</small>`, () => { G.passTime(10); talk([['sys', `<b>『${esc(b.title)}』</b>`], ...b.pages.map((t) => ['sys', esc(t)])], HOME_ACTS.homeShelf); }]);
       opts.push(['やめる', () => {}]);
-      talk([['sys', '家の 本棚。母さんの 本と、自分の 本が まざって 並んでいる。'], { choices: opts }]);
+      talk([['sys', '家の本棚。母さんの本と、自分の本がまざって並んでいる。'], { choices: opts }]);
     },
   };
 
@@ -857,13 +857,13 @@
     switch (t) {
       case 'mom': return momMenu();
       case 'momHospital': return momHospitalTalk();
-      case 'momHouse': return talk([['mom', G.pick(['ここ、日当たりが いいね。', 'あんたの 整体院、毎日 にぎやかね。', '一緒に 暮らせて うれしい。'])]]);
+      case 'momHouse': return talk([['mom', G.pick(['ここ、日当たりがいいね。', 'あんたの整体院、毎日にぎやかね。', '一緒に暮らせてうれしい。'])]]);
       case 'dojo': return dojoMenu();
       case 'shop': return n.id === 'mame' ? withTalk('🛒 買い物する', shopMenu) : shopMenu();
       case 'super': return shopMenu();
       case 'realestate': return estateMenu();
       case 'bar': return barMenu();
-      case 'books': return n.id === 'shiori' ? withTalk('📖 本を 見る', booksMenu) : booksMenu();
+      case 'books': return n.id === 'shiori' ? withTalk('📖 本を見る', booksMenu) : booksMenu();
       case 'used': return usedMenu();
       case 'gas': return gasMenu();
       case 'inn': return innMenu();
@@ -1093,11 +1093,11 @@
     G.passTime(20);
     const L = [];
     if (s.home.tier === 5) {
-      L.push(['hero', '母さん。家を 買ったんだ。…一緒に 帰ろう。']);
+      L.push(['hero', '母さん。家を買ったんだ。…一緒に帰ろう。']);
       L.push(['mom', '……本当に？ あんたが？']);
-      L.push(['mom', '…立派に なったね。うん、帰ろう。']);
+      L.push(['mom', '…立派になったね。うん、帰ろう。']);
       L.push({ fn: () => { s.mom = 'myhouse'; G.save(); } });
-      L.push(['sys', `母さんが 退院した。${esc(townDef(s.home.town).name)}の わが家で 一緒に 暮らせるように なった！`]);
+      L.push(['sys', `母さんが退院した。${esc(townDef(s.home.town).name)}のわが家で一緒に暮らせるようになった！`]);
       return talk(L, () => { staticLayer = null; enterRoom(M.room.b, { quiet: true }); });
     }
     L.push(['mom', G.pick(ST.MOM_HOSPITAL)]);
@@ -1684,7 +1684,7 @@
     // 見張り：会話の箱が 出て いないのに busy が 3秒 続いたら 解く（会話の 途中で 例外が 出て 立ちっぱなしに なった とき）
     if (busy && !DBG.dialogOpen()) {
       if (!busySince) busySince = now;
-      else if (now - busySince > 3000) { busy = false; busySince = 0; DBG.log('見張り', 'busy を 解いた（町）'); }
+      else if (now - busySince > 3000) { busy = false; busySince = 0; DBG.log('見張り', 'busyを解いた（町）'); }
     } else busySince = 0;
     if (!busy) updatePlayer(dt);
     syncNight();
@@ -1856,7 +1856,7 @@
       try { showLine(); } catch (e) {
         // 会話の 途中で 例外が 出たら、会話を 打ち切って 動けるように 戻す（busy が 立ちっぱなしだと 固まる）
         DBG.frameError('会話', e);
-        DBG.log('err', '会話を 打ち切った：' + (lines[i] && lines[i].choices ? '選択肢' : (lines[i] && lines[i].fn ? 'fn' : '文')));
+        DBG.log('err', '会話を打ち切った：' + (lines[i] && lines[i].choices ? '選択肢' : (lines[i] && lines[i].fn ? 'fn' : '文')));
         box.classList.remove('show'); box.innerHTML = ''; box.onclick = null; box.onpointerdown = null;
         busy = false;
       }
@@ -1934,7 +1934,7 @@
   function giveReward(rw) {
     const s = S();
     const out = [];
-    if (rw.gold) out.push(`💰 ${G.gainGold(rw.gold, true)} ゴールド`);
+    if (rw.gold) out.push(`💰 ${G.gainGold(rw.gold, true)}ゴールド`);
     if (rw.xp) { s._ups = (s._ups || []).concat(G.gainXp(rw.xp)); out.push(`けいけんち +${rw.xp}`); }
     if (rw.items) Object.keys(rw.items).forEach((k) => {
       s.items[k] = Math.min(G.ITEM_MAX, (s.items[k] || 0) + rw.items[k]);
@@ -1943,8 +1943,10 @@
     if (rw.relic && !s.relics.includes(rw.relic)) {
       s.relics.push(rw.relic);
       if (rw.relic === 'heart') s.hp += 15;
-      out.push(`${G.RELICS[rw.relic].icon} お守り「${G.RELICS[rw.relic].name}」`);
-    } else if (rw.relic) out.push(`💰 ${G.gainGold(150, true)} ゴールド（お守りは持っていた）`);
+      // kind が あれば その 呼び名（例: 歌）。無ければ お守り
+      out.push(`${G.RELICS[rw.relic].icon}${G.RELICS[rw.relic].kind || 'お守り'}「${G.RELICS[rw.relic].name}」`);
+      if (G.RELICS[rw.relic].kind) out.push(`<small>${G.RELICS[rw.relic].desc}</small>`);
+    } else if (rw.relic) out.push(`💰 ${G.gainGold(150, true)}ゴールド（${G.RELICS[rw.relic].kind || 'お守り'}は持っていた）`);
     if (rw.gear) {
       const g = findGear(rw.gear);
       if (!s.gear.includes(rw.gear)) s.gear.push(rw.gear);
@@ -1971,10 +1973,10 @@
   function farmTalk(npc, who) {
     const s = S();
     meet(npc.id);
-    if (s.flags['farm' + s.day]) return talk([[who, '今日は もう 十分 助かったよ。腰を 休めなさい。また 明日の。']]);
-    if (G.hourNow() >= 16) return talk([[who, '日が 暮れて きたのう。今日は もう 終いじゃ。また 明日 頼むよ。']]);
+    if (s.flags['farm' + s.day]) return talk([[who, '今日はもう十分助かったよ。腰を休めなさい。また明日の。']]);
+    if (G.hourNow() >= 16) return talk([[who, '日が暮れてきたのう。今日はもう終いじゃ。また明日頼むよ。']]);
     talk([[who, npc.folk.lines[0]], { choices: [
-      ['手伝う（半日・HP 少し減る）', () => {
+      ['手伝う（半日・HP少し減る）', () => {
         const pay = G.gainGold(40 + Math.floor(Math.random() * 30), true);
         G.passTime(240);
         s.hp = Math.max(1, s.hp - Math.max(2, Math.round(G.maxHp() * 0.08)));
@@ -1984,7 +1986,7 @@
         G.save();
         refreshStatus();
         Sound.sfx('heal');
-        talk([['hero', '（収穫を 手伝って、畑の 草むしりを した。…腰に くる）'], [who, 'いやあ 助かった！ これは 少ないが、お小遣いじゃ。'], ['sys', `農作業を 手伝った！ お小遣い 💰${pay}${veg ? '<br>とれたての 野菜（🌿やくそう）も もらった！' : ''}`]]);
+        talk([['hero', '（収穫を手伝って、畑の草むしりをした。…腰にくる）'], [who, 'いやあ助かった！ これは少ないが、お小遣いじゃ。'], ['sys', `農作業を手伝った！ お小遣い 💰${pay}${veg ? '<br>とれたての野菜（🌿やくそう）ももらった！' : ''}`]]);
       }],
       ['やめる', () => {}],
     ] }]);
@@ -2010,19 +2012,19 @@
     if (dq) {
       const lines = typeof dq.deliver.lines === 'function' ? dq.deliver.lines(s) : dq.deliver.lines;
       meet(id);
-      return talk([...lines, { fn: () => { s.flags[dq.deliver.flag] = true; if (ST.FOLLOW[id]) s.flags[ST.FOLLOW[id].away] = s.day; G.save(); } }, ['sys', dq.deliver.next || `（${esc(ST.NAMES[dq.who])}に 知らせに 行こう）`]], () => { if (ST.FOLLOW[id]) NPCS = NPCS.filter((n) => n.id !== id); });
+      return talk([...lines, { fn: () => { s.flags[dq.deliver.flag] = true; if (ST.FOLLOW[id]) s.flags[ST.FOLLOW[id].away] = s.day; G.save(); } }, ['sys', dq.deliver.next || `（${esc(ST.NAMES[dq.who])}に知らせに行こう）`]], () => { if (ST.FOLLOW[id]) NPCS = NPCS.filter((n) => n.id !== id); });
     }
     // 1. 治ったお礼
     const thx = patientStages(id).find((i) => s.cleared.includes(i) && !s.flags['thx' + i]);
     if (thx !== undefined) {
       const st = G.STAGES[thx];
-      L.push([id, id === 'mike' ? 'にゃ〜〜ん（の〜び〜）' : `${esc(st.topic)}の こわばりが すーっと 消えたよ！ 病魔が 離れていったんだ。ありがとう！`]);
-      if (id === 'mike') L.push(['sys', 'ミケの 首輪に 小さな 手紙が はさまっている。<br>「ミケを なおしてくれて ありがとう！　ポポより」']);
+      L.push([id, id === 'mike' ? 'にゃ〜〜ん（の〜び〜）' : `${esc(st.topic)}のこわばりがすーっと消えたよ！ 病魔が離れていったんだ。ありがとう！`]);
+      if (id === 'mike') L.push(['sys', 'ミケの首輪に小さな手紙がはさまっている。<br>「ミケをなおしてくれてありがとう！　ポポより」']);
       L.push({ fn: () => {
         s.flags['thx' + thx] = true;
         s.friend[id] = Math.max(friendOf(id), 2) + 1;
         const got = giveReward({ gold: 40 + thx * 25, xp: 20 + thx * 8 });
-        L.push(['sys', `お礼を もらった！<br>${got.join('<br>')}`]);
+        L.push(['sys', `お礼をもらった！<br>${got.join('<br>')}`]);
       } });
       return talk(L, () => afterLevelUps(() => G.save()));
     }
@@ -2031,7 +2033,7 @@
     if (doneQ) {
       const rep = typeof doneQ.report === 'function' ? doneQ.report(s) : doneQ.report;
       if (rep) rep.forEach((t) => L.push([id, t]));
-      else L.push([id, `「${doneQ.title}」の こと、ちゃんと 聞いてるよ。本当に ありがとう！`]);
+      else L.push([id, `「${doneQ.title}」のこと、ちゃんと聞いてるよ。本当にありがとう！`]);
       L.push({ fn: () => {
         s.quests[doneQ.id] = 'done';
         s.flags['done_' + doneQ.id] = s.day; // 達成した日（あとの 会話の 条件に 使う）
@@ -2051,7 +2053,7 @@
     if (rl && ST.FOLLOW[id] && s.flags[ST.FOLLOW[id].away] != null && !questsOf(id).some((q) => canOffer(q) && s.declined[q.id] !== s.day)) {
       meet(id);
       return talk([...rl.lines, { choices: [
-        ['もう一度 注意する', () => talk([...rl.warn, { fn: () => { s.flags[ST.FOLLOW[id].away] = s.day; G.save(); } }], () => { NPCS = NPCS.filter((n) => n.id !== id); })],
+        ['もう一度注意する', () => talk([...rl.warn, { fn: () => { s.flags[ST.FOLLOW[id].away] = s.day; G.save(); } }], () => { NPCS = NPCS.filter((n) => n.id !== id); })],
         ['放っておく', () => talk(rl.leave)],
       ] }]);
     }
@@ -2066,14 +2068,14 @@
     const pain = patientStages(id).find((i) => !s.cleared.includes(i) && i <= s.unlocked);
     if (pain !== undefined && f >= 2) {
       L.push(id === 'mike' ? ['sys', ST.PATIENTS[pain].pain] : [id, ST.PATIENTS[pain].pain, 'sad']);
-      L.push(['sys', `（「${esc(G.STAGES[pain].place)}」の 奥の 病魔を はらえば 治りそうだ）`]);
+      L.push(['sys', `（「${esc(G.STAGES[pain].place)}」の奥の病魔をはらえば治りそうだ）`]);
     }
     // 5. 依頼（仲良くなってから。理由を話して、受けるか選べる）
     if (newQ) {
       newQ.ask.forEach((t) => L.push([id, t]));
       L.push({ choices: [
-        [`引き受ける（${esc(newQ.desc)}）`, () => { s.quests[newQ.id] = 'active'; G.save(); talk([...(newQ.yes || [[id, 'ありがとう！ 頼りにしてる。']]), ['sys', '依頼を うけた！（📜 で 確認できる）']]); }],
-        ['また 今度', () => { s.declined[newQ.id] = s.day; G.save(); talk(newQ.later || [[id, 'そっか。気が 向いたら また 声 かけて。']]); }],
+        [`引き受ける（${esc(newQ.desc)}）`, () => { s.quests[newQ.id] = 'active'; G.save(); talk([...(newQ.yes || [[id, 'ありがとう！ 頼りにしてる。']]), ['sys', '依頼をうけた！（📜 で確認できる）']]); }],
+        ['また今度', () => { s.declined[newQ.id] = s.day; G.save(); talk(newQ.later || [[id, 'そっか。気が向いたらまた声かけて。']]); }],
         ...(newQ.refuse ? [[newQ.refuse.label, () => { s.quests[newQ.id] = 'refused'; G.save(); talk(newQ.refuse.lines); }]] : []),
       ] });
       return talk(L);
@@ -2082,7 +2084,7 @@
       const act = questsOf(id).find((q) => s.quests[q.id] === 'active');
       if (act) {
         const [a, b] = qprog(act);
-        L.push([id, `「${act.title}」、いま ${Math.min(a, b)} / ${b} なんだね。無理しないでね。`]);
+        L.push([id, `「${act.title}」、いま${Math.min(a, b)} / ${b}なんだね。無理しないでね。`]);
       } else if (f <= intro.length && !isLead(Math.max(0, f - 1))) L.push([id, intro[Math.max(0, f - 1)]]);
       else L.push([id, G.pick(ST.CHATTER[id] || ['…'])]);
     }
@@ -2095,7 +2097,7 @@
     if (spot === 'gate') return leaveTo(() => World.enter({ from: M.town.id }));
     const home = ST.HOMES[s.home.tier];
     if ((spot === 'bench' || spot === 'tent') && s.home.town === M.town.id && home.where === spot) return homeMenu();
-    if (spot === 'bench') return talk([['sys', '古い ベンチだ。'], ...roughWarn(), { choices: [['💤 ここで 野宿する（HP 30%回復）', () => sleep('bench', 0)], ['やめる', () => {}]] }]);
+    if (spot === 'bench') return talk([['sys', '古いベンチだ。'], ...roughWarn(), { choices: [['💤 ここで野宿する（HP 30%回復）', () => sleep('bench', 0)], ['やめる', () => {}]] }]);
   }
 
   function enterBuilding(b) {
@@ -2106,10 +2108,10 @@
       const closed = closedMsg(b.type);
       if (closed) return talk([['sys', closed]]);
     }
-    if (b.type === 'mom' && s.evicted) return talk([['sys', '入口に「管理物件　ヤスダ不動産」の 札が 貼られている。<br>…もう ここは わが家じゃ ない。']]);
+    if (b.type === 'mom' && s.evicted) return talk([['sys', '入口に「管理物件　ヤスダ不動産」の札が貼られている。<br>…もうここはわが家じゃない。']]);
     if (b.type === 'koban') return kobanTalk();
     if (b.type === 'mutsu') return mutsuTalk();
-    if (b.type === 'apart') return talk([['sys', '「ユビサキ荘」。2階の ベランダで 洗濯物が 揺れている。'], ['sys', '郵便受けに 名前の ない 部屋が いくつか ある。…空き部屋だろうか。']]);
+    if (b.type === 'apart') return talk([['sys', '「ユビサキ荘」。2階のベランダで洗濯物が揺れている。'], ['sys', '郵便受けに名前のない部屋がいくつかある。…空き部屋だろうか。']]);
     enterRoom(b);
   }
 
@@ -2127,7 +2129,7 @@
     const town = townDef(s.town);
     DBG.log('町', town.id + (opts.room ? ' 部屋:' + opts.room : '') + (opts.fresh ? ' fresh' : ''));
     // 外へ 出る／眠って 起きる ときは 部屋から 町の 地図に 戻しておく
-    if (M && M.room && !outside) { DBG.log('err', '部屋の 外の 地図が 無い → 町を 作り直す'); M = null; }
+    if (M && M.room && !outside) { DBG.log('err', '部屋の外の地図が無い → 町を作り直す'); M = null; }
     if (M && M.room && outside && (opts.at || opts.fresh || opts.room)) { useMap(outside.M); NPCS = outside.NPCS; outside = null; }
     if (!M || M.town.id !== town.id) {
       useMap(makeTown(town));
@@ -2191,12 +2193,12 @@
         <button class="btn" data-act="opt">⚙️</button>
       </nav>
       <div class="town-wrap"><canvas id="town-canvas"></canvas>
-        ${G.tipOnce('town') ? '<div class="town-tip fade">十字キーで 歩く ／ 向いている 人や 建物に A</div>' : ''}
+        ${G.tipOnce('town') ? '<div class="town-tip fade">十字キーで歩く ／ 向いている人や建物に A</div>' : ''}
       </div>`,
       {
         home: () => {
-          if (M.room) return G.toast('外に 出てから 使ってね');
-          if (s.home.town !== town.id) return G.toast(`住まいは ${esc(townDef(s.home.town).name)}に あります`);
+          if (M.room) return G.toast('外に出てから使ってね');
+          if (s.home.town !== town.id) return G.toast(`住まいは${esc(townDef(s.home.town).name)}にあります`);
           const where = ST.HOMES[s.home.tier].where;
           if (where === 'bench') walkTo(M.spots.bench[0], M.spots.bench[1]);
           else if (where === 'tent') walkTo(M.spots.tent[0], M.spots.tent[1]);
@@ -2235,13 +2237,13 @@
       return true;
     };
     if (s.flags.endingPending) {
-      const where = s.mom === 'hospital' ? 'ユビサキ町の 病院' : s.mom === 'myhouse' ? `${townDef(s.home.town).name}の わが家` : 'テノヒラ村の わが家';
-      return hint('endingHint', `病魔の 根を 断った…！ 母さんの もとへ 急ごう。（${where}）`);
+      const where = s.mom === 'hospital' ? 'ユビサキ町の病院' : s.mom === 'myhouse' ? `${townDef(s.home.town).name}のわが家` : 'テノヒラ村のわが家';
+      return hint('endingHint', `病魔の根を断った…！ 母さんのもとへ急ごう。（${where}）`);
     }
-    if (village && s.flags.ch0 && !s.flags.metShisho && hint('hintShisho', '（母さんの 先生が いるという 道場へ 行ってみよう）')) return;
+    if (village && s.flags.ch0 && !s.flags.metShisho && hint('hintShisho', '（母さんの先生がいるという道場へ行ってみよう）')) return;
     const ch = ST.CHAPTERS.filter((c) => c.at > 0 && s.unlocked >= c.at && !s.flags['ch' + c.at]).pop();
-    if (village && ch && hint('chHint' + ch.at, '村の 人から「ゲンサイ先生が 呼んでたよ」と 聞いた。（道場へ 行こう）')) return;
-    if (!s.clinicOpen && s.lv >= 3 && s.flags.metShisho) hint('licenseHint', 'レベル3に なった！ 師匠に 会いに 行こう。（テノヒラ村の 道場・整体院を 開ける）');
+    if (village && ch && hint('chHint' + ch.at, '村の人から「ゲンサイ先生が呼んでたよ」と聞いた。（道場へ行こう）')) return;
+    if (!s.clinicOpen && s.lv >= 3 && s.flags.metShisho) hint('licenseHint', 'レベル3になった！ 師匠に会いに行こう。（テノヒラ村の道場・整体院を開ける）');
   }
 
   // ================= 依頼の一覧 =================
@@ -2251,8 +2253,8 @@
       .filter((p) => p.i < G.STAGES.length && p.i <= s.unlocked)
       .map((p) => {
         const st = G.STAGES[p.i];
-        const state = s.flags['thx' + p.i] ? '<span class="tag ok">お礼ずみ</span>' : s.cleared.includes(p.i) ? '<span class="tag rv">治った！会いに行こう</span>' : '<span class="tag weak">痛み</span>';
-        return `<div class="relic-line">${state} <b>${esc(ST.NAMES[p.who])}</b>（${esc(st.topic)}）<br><small>→ ${esc(st.place)} のボスを たおす</small></div>`;
+        const state = s.flags['thx' + p.i] ? '<span class="tag ok">お礼ずみ</span>' : s.cleared.includes(p.i) ? '<span class="tag rv">治った！ 会いに行こう</span>' : '<span class="tag weak">痛み</span>';
+        return `<div class="relic-line">${state} <b>${esc(ST.NAMES[p.who])}</b>（${esc(st.topic)}）<br><small>→ ${esc(st.place)}のボスをたおす</small></div>`;
       })
       .join('');
     const qs = ST.QUESTS.filter((q) => s.quests[q.id] && s.quests[q.id] !== 'refused')
@@ -2265,9 +2267,9 @@
     G.view(
       `<div class="page">
         <h2>📜 依頼とカルテ</h2>
-        <h3>村人のカルテ</h3>${patients || '<p class="small-note">まだ ありません</p>'}
-        <h3>依頼</h3>${qs || '<p class="small-note">村人の 頭の上に「？」が 出ていたら 話しかけてみよう。</p>'}
-        <p class="small-note">「！」は お礼や 報告が ある人です。</p>
+        <h3>村人のカルテ</h3>${patients || '<p class="small-note">まだありません</p>'}
+        <h3>依頼</h3>${qs || '<p class="small-note">村人の頭の上に「？」が出ていたら話しかけてみよう。</p>'}
+        <p class="small-note">「！」はお礼や報告がある人です。</p>
       </div>
       <nav class="menu"><button class="btn wide" data-act="back">もどる</button></nav>`,
       { back: () => enter() }
@@ -2323,7 +2325,7 @@
   function shopMenu() {
     const town = M.town;
     const keeper = town.id === 'village' ? 'mame' : null;
-    const greet = keeper ? 'いらっしゃい。…ごめんね、問屋さんが 来なくて 品物 これだけなの。テントや 装備は 隣町で 買ってね。' : `いらっしゃいませ。${esc(town.name)}の 値段で ございます。`;
+    const greet = keeper ? 'いらっしゃい。…ごめんね、問屋さんが来なくて品物これだけなの。テントや装備は隣町で買ってね。' : `いらっしゃいませ。${esc(town.name)}の値段でございます。`;
     shopScreen(keeper ? '🛒 雑貨屋' : '🛒 よろず屋', keeper, greet, () => {
       const s = S();
       const rows = [{ head: 'どうぐ' }];
@@ -2334,7 +2336,7 @@
         rows.push({ icon: it.icon, name: it.name, sub: `所持${n}`, desc: it.desc, btn: `💰${p}`, ok: s.gold >= p && n < G.ITEM_MAX, act: (re) => { s.gold -= p; s.items[k] = n + 1; Sound.sfx('coin'); G.save(); re(); } });
       });
       if (town.id === 'village') return rows;
-      rows.push({ head: '装備（いちばん良い物を 自動で 身につける）' });
+      rows.push({ head: '装備（いちばん良い物を自動で身につける）' });
       ['glove', 'cloth'].forEach((slot) =>
         ST.GEAR[slot].forEach((g) => {
           if (g.need > s.unlocked) return;
@@ -2355,10 +2357,10 @@
         const h = ST.HOMES[t];
         const p = priceOf(h.price);
         const can = tier === t - 1 && s.gold >= p;
-        rows.push({ icon: t === 1 ? '⛺' : '🛏️', name: h.name, sub: tier >= t ? '持っている' : '', desc: h.desc + `（お客 ${h.cap}人まで）`, btn: tier >= t ? '済' : `💰${p}`, ok: can, act: (re) => buyHome(t, p, re) });
+        rows.push({ icon: t === 1 ? '⛺' : '🛏️', name: h.name, sub: tier >= t ? '持っている' : '', desc: h.desc + `（お客${h.cap}人まで）`, btn: tier >= t ? '済' : `💰${p}`, ok: can, act: (re) => buyHome(t, p, re) });
       });
       if ((tier === 1 || tier === 2) && !homeHere) {
-        rows.push({ icon: '⛺', name: 'テントを この町に 移す', desc: 'この町の 空き地に テントを 張りなおす（無料）', btn: '移す', act: (re) => { s.home.town = M.town.id; s.customers = []; G.save(); G.toast('テントを 移した！'); re(); } });
+        rows.push({ icon: '⛺', name: 'テントをこの町に移す', desc: 'この町の空き地にテントを張りなおす（無料）', btn: '移す', act: (re) => { s.home.town = M.town.id; s.customers = []; G.save(); G.toast('テントを移した！'); re(); } });
       }
       return rows;
     });
@@ -2375,12 +2377,12 @@
       G.save();
       Sound.sfx('levelup');
       staticLayer = null;
-      G.toast(`🏠 ${ST.HOMES[tier].name} を 手に入れた！`, 'gold');
-      if (tier === 5 && s.mom === 'hospital') setTimeout(() => G.toast('病院の 母さんを 迎えに 行こう！（ユビサキ町）', 'gold'), 2300);
+      G.toast(`🏠 ${ST.HOMES[tier].name}を手に入れた！`, 'gold');
+      if (tier === 5 && s.mom === 'hospital') setTimeout(() => G.toast('病院の母さんを迎えに行こう！（ユビサキ町）', 'gold'), 2300);
       re();
     };
     if (s.home.tier >= 3 && (s.home.town !== M.town.id || tier < s.home.tier)) {
-      G.modal(`<p>今の住まい「${esc(cur.name)}（${esc(townDef(s.home.town).name)}）」は 手放します。<br>よろしいですか？</p>
+      G.modal(`<p>今の住まい「${esc(cur.name)}（${esc(townDef(s.home.town).name)}）」は手放します。<br>よろしいですか？</p>
         <div class="row"><button class="btn primary" data-act="yes">引っ越す</button><button class="btn" data-act="no">やめる</button></div>`,
       { yes: () => { G.closeModal(); doIt(); }, no: G.closeModal });
     } else doIt();
@@ -2392,12 +2394,12 @@
     const isVillage = town.id === 'village';
     const isGenkai = town.id === 'genkai';
     shopScreen(isGenkai ? '🏡 村長の家' : isVillage ? '🏚️ 不動産屋' : '🏢 不動産屋', isVillage ? 'yasuda' : null,
-      isGenkai ? '区長のシゲ「よう 来た。空き家は 好きに 使いなさい。お代は いらん。…ただ、客は あまり 来んがな。わっはっは」' : isVillage ? '…ああ、いらっしゃい。看板？ 字が 一つ 落ちてるのは 気にしないで。物件は 安いよ。古いけど。' : `${esc(town.name)}の 物件を ご案内します。物価は ${town.price}倍 ですよ。`, () => {
+      isGenkai ? '区長のシゲ「よう来た。空き家は好きに使いなさい。お代はいらん。…ただ、客はあまり来んがな。わっはっは」' : isVillage ? '…ああ、いらっしゃい。看板？ 字が一つ落ちてるのは気にしないで。物件は安いよ。古いけど。' : `${esc(town.name)}の物件をご案内します。物価は${town.price}倍ですよ。`, () => {
       const s = S();
       const rows = [{ head: `${esc(town.name)}（${esc(town.kind)}）の物件` }];
       if (isVillage && s.evicted) {
         const dep = ST.RENT.deposit;
-        rows.push({ icon: '🏡', cls: 'relic', name: '実家を 借り直す', desc: `敷金 ${dep}G（家賃は 週 ${ST.RENT.amount}G）。母さんが 退院して 帰ってこられる。`, btn: `💰${dep}`, ok: s.gold >= dep, act: () => {
+        rows.push({ icon: '🏡', cls: 'relic', name: '実家を借り直す', desc: `敷金${dep}G（家賃は週${ST.RENT.amount}G）。母さんが退院して帰ってこられる。`, btn: `💰${dep}`, ok: s.gold >= dep, act: () => {
           s.gold -= dep;
           s.evicted = false;
           if (s.mom === 'hospital') s.mom = 'home';
@@ -2406,24 +2408,24 @@
           Sound.sfx('levelup');
           staticLayer = null;
           enter({ at: 'mom', fresh: true });
-          talk([['yasuda', 'まあ… 払ってくれるなら 文句は ないよ。今度は ちゃんと 頼むね。'], ['sys', '実家を 借り直した！ 母さんが 病院から 帰ってきた。'], ['mom', 'ただいま。…ううん、おかえり、かな。']]);
+          talk([['yasuda', 'まあ…払ってくれるなら文句はないよ。今度はちゃんと頼むね。'], ['sys', '実家を借り直した！ 母さんが病院から帰ってきた。'], ['mom', 'ただいま。…ううん、おかえり、かな。']]);
         } });
       }
       [3, 4, 5].forEach((t) => {
         const h = ST.HOMES[t];
         // その町に 開く 場所の 建物が 無い 住まいは 売らない（買っても 客が 診られない）
         if (!town.buildings.includes(h.where)) {
-          rows.push({ icon: t === 3 ? '🏪' : t === 4 ? '🛏️' : '🏠', name: h.name, desc: `この町には ${(BUILDING[h.where] || {}).label || h.short}が ない。` });
+          rows.push({ icon: t === 3 ? '🏪' : t === 4 ? '🛏️' : '🏠', name: h.name, desc: `この町には${(BUILDING[h.where] || {}).label || h.short}がない。` });
           return;
         }
         const p = town.freeHome && t === 5 ? 0 : priceOf(h.price); // 限界集落の 空き家は ただ
         const mine = s.home.town === town.id && s.home.tier === t;
         const better = s.home.town !== town.id || t > s.home.tier;
         const cap = Math.max(1, h.cap + town.cap);
-        rows.push({ icon: t === 3 ? '🏪' : t === 4 ? '🛏️' : '🏠', name: h.name, sub: mine ? '借りている' : '', desc: `${h.desc}<br>お客 ${cap}人/日 ・ 料金 ×${(h.fee * town.fee).toFixed(2)}`, btn: mine ? '済' : `💰${p.toLocaleString()}`, ok: !mine && better && s.gold >= p, act: (re) => buyHome(t, p, re) });
+        rows.push({ icon: t === 3 ? '🏪' : t === 4 ? '🛏️' : '🏠', name: h.name, sub: mine ? '借りている' : '', desc: `${h.desc}<br>お客${cap}人/日・料金 ×${(h.fee * town.fee).toFixed(2)}`, btn: mine ? '済' : `💰${p.toLocaleString()}`, ok: !mine && better && s.gold >= p, act: (re) => buyHome(t, p, re) });
       });
-      rows.push({ head: 'この町で 整体院を 開くと' });
-      rows.push({ icon: '📈', name: `料金 ×${town.fee} ／ やっかいな客 ${Math.round(town.nasty * 100)}%`, desc: town.desc });
+      rows.push({ head: 'この町で整体院を開くと' });
+      rows.push({ icon: '📈', name: `料金 ×${town.fee} ／ やっかいな客${Math.round(town.nasty * 100)}%`, desc: town.desc });
       return rows;
     });
   }
@@ -2431,29 +2433,29 @@
   // ================= 宿屋・温泉・闇市 =================
   function innMenu() {
     const p = priceOf(30);
-    const day = G.hourNow() < 18 ? '（まだ 昼間だけど、いつでも 泊まれる。休むと つぎの日の 朝に なる）' : '';
-    talk([['sys', `宿屋「一泊 ${p} ゴールド。HPが 全回復して、つぎの日に なります。」${day}`], { choices: [[`泊まる（💰${p}）`, () => sleep('inn', p)], ['やめる', () => {}]] }]);
+    const day = G.hourNow() < 18 ? '（まだ昼間だけど、いつでも泊まれる。休むとつぎの日の朝になる）' : '';
+    talk([['sys', `宿屋「一泊${p}ゴールド。HPが全回復して、つぎの日になります。」${day}`], { choices: [[`泊まる（💰${p}）`, () => sleep('inn', p)], ['やめる', () => {}]] }]);
   }
   function onsenMenu() {
     const p = priceOf(25);
-    talk([['sys', `番台「ひとっ風呂 ${p} ゴールド。体の こわばりが ほどけるよ。」`], { choices: [[`入る（💰${p}）`, () => {
+    talk([['sys', `番台「ひとっ風呂${p}ゴールド。体のこわばりがほどけるよ。」`], { choices: [[`入る（💰${p}）`, () => {
       const s = S();
-      if (s.gold < p) return talk([['sys', 'お金が 足りない…']]);
+      if (s.gold < p) return talk([['sys', 'お金が足りない…']]);
       s.gold -= p;
       G.passTime(60);
       G.heal(G.maxHp());
       Sound.sfx('heal');
       G.save();
       render0();
-      talk([['sys', '♨ ぽかぽか… HPが 全回復した！']]);
+      talk([['sys', '♨ ぽかぽか…HPが全回復した！']]);
     }], ['やめる', () => {}]] }]);
   }
   function yamiMenu() {
-    shopScreen('🕶️ 闇市', null, '「へっへ… 今日の 掘り出し物は これだ。毎日 入れかわるぜ。」', () => {
+    shopScreen('🕶️ 闇市', null, '「へっへ…今日の掘り出し物はこれだ。毎日入れかわるぜ。」', () => {
       const s = S();
       const r = Chara.rng(Chara.hash('yami' + s.day));
       const keys = Object.keys(G.ITEMS);
-      const rows = [{ head: `${s.day}日目の 品ぞろえ` }];
+      const rows = [{ head: `${s.day}日目の品ぞろえ` }];
       for (let i = 0; i < 3; i++) {
         const k = keys[Math.floor(r() * keys.length)];
         const it = G.ITEMS[k];
@@ -2461,7 +2463,7 @@
         const n = s.items[k] || 0;
         rows.push({ icon: it.icon, name: it.name + '（訳あり）', sub: `所持${n}`, desc: it.desc, btn: `💰${p}`, ok: s.gold >= p && n < G.ITEM_MAX, act: (re) => { s.gold -= p; s.items[k] = n + 1; Sound.sfx('coin'); G.save(); re(); } });
       }
-      const pool = Object.keys(G.RELICS).filter((x) => !s.relics.includes(x));
+      const pool = G.relicPool().filter((x) => !s.relics.includes(x));
       if (pool.length) {
         const rk = pool[Math.floor(r() * pool.length)];
         const p = 420;
@@ -2478,18 +2480,18 @@
     const r = s.rent;
     const left = r.due - s.day;
     const rentInfo = r.overdue
-      ? `<span class="warn">家賃 ${r.amount}G を 滞納中！ ${r.due}日目の 朝までに 払わないと 追い出される</span>`
-      : `次の 家賃 ${r.amount}G は ${r.due}日目の 朝（あと ${left}日）`;
-    talk([['sys', `<b>わが家</b>（母さんが 寝ている）<br>${rentInfo}`], { choices: [
-      ['💬 母さんと 話す', () => { G.passTime(10); talk([['mom', G.pick(ST.MOM[ch])]]); }],
-      [`💴 家賃を 先に 払う（💰${r.amount}）`, () => {
-        if (s.gold < r.amount) return talk([['sys', 'お金が 足りない…']]);
+      ? `<span class="warn">家賃${r.amount}Gを滞納中！ ${r.due}日目の朝までに払わないと追い出される</span>`
+      : `次の家賃${r.amount}Gは${r.due}日目の朝（あと${left}日）`;
+    talk([['sys', `<b>わが家</b>（母さんが寝ている）<br>${rentInfo}`], { choices: [
+      ['💬 母さんと話す', () => { G.passTime(10); talk([['mom', G.pick(ST.MOM[ch])]]); }],
+      [`💴 家賃を先に払う（💰${r.amount}）`, () => {
+        if (s.gold < r.amount) return talk([['sys', 'お金が足りない…']]);
         s.gold -= r.amount;
         if (r.overdue) { r.overdue = 0; r.due = s.day + ST.RENT.period; } else r.due += ST.RENT.period;
         G.save();
         Sound.sfx('coin');
         render0();
-        talk([['sys', `家賃を 払った。次は ${r.due}日目。`], ['mom', 'ありがとう…。あんたには 苦労を かけるね。']]);
+        talk([['sys', `家賃を払った。次は${r.due}日目。`], ['mom', 'ありがとう…。あんたには苦労をかけるね。']]);
       }],
       ['💤 眠る（つぎの日へ・HP全回復）', () => sleep('mom', 0)],
       ['やめる', () => {}],
@@ -2501,18 +2503,18 @@
     const s = S();
     const fee = priceOf(40);
     const opts = [];
-    opts.push([`🩺 診察を 受ける（HP全回復・💰${fee}）`, () => {
-      if (s.gold < fee) return talk([['nurse', 'お支払いが… 足りないみたいですね。']]);
+    opts.push([`🩺 診察を受ける（HP全回復・💰${fee}）`, () => {
+      if (s.gold < fee) return talk([['nurse', 'お支払いが…足りないみたいですね。']]);
       s.gold -= fee;
       G.passTime(60);
       G.heal(G.maxHp());
       Sound.sfx('heal');
       G.save();
       render0();
-      talk([['nurse', 'お大事に。…整体師さんなら、自分の 体も 大事にね。']]);
+      talk([['nurse', 'お大事に。…整体師さんなら、自分の体も大事にね。']]);
     }]);
     opts.push(['やめる', () => {}]);
-    talk([['nurse', s.mom === 'hospital' ? 'こんにちは。ハルさんの ご家族ですね。ハルさんは そちらの ベッドですよ。' : 'こんにちは。診察ですか？'], { choices: opts }]);
+    talk([['nurse', s.mom === 'hospital' ? 'こんにちは。ハルさんのご家族ですね。ハルさんはそちらのベッドですよ。' : 'こんにちは。診察ですか？'], { choices: opts }]);
   }
 
   function barMenu() {
@@ -2521,11 +2523,11 @@
     const host = village ? 'midori' : { name: 'バーのマスター', look: { skin: '#f3cfae', hair: '#2a2a2a', style: 'short', outfit: '#2a2a3a', pants: '#2a2a3a', extra: 'glasses' } };
     const price = priceOf(20);
     // ミドリママとは 村人と 同じく、お礼・依頼・なかよしの 流れで 話せる
-    const chat = village ? [['💬 ミドリママと 話す', () => talkNpc({ id: 'midori', name: ST.NAMES.midori, look: ST.LOOKS.midori, story: true })]] : [];
-    talk([[host, village ? 'あら、いらっしゃい。何に する？' : 'いらっしゃいませ。'], { choices: [
+    const chat = village ? [['💬 ミドリママと話す', () => talkNpc({ id: 'midori', name: ST.NAMES.midori, look: ST.LOOKS.midori, story: true })]] : [];
+    talk([[host, village ? 'あら、いらっしゃい。何にする？' : 'いらっしゃいませ。'], { choices: [
       ...chat,
-      [`🍶 一杯 飲む（💰${price}）`, () => drink(host, price)],
-      ['👂 うわさを 聞く', () => { G.passTime(30); talk([[host, village ? 'ここだけの 話よ…' : '…最近 こんな 話を 聞きましたよ。'], [host, pickRumor()]]); }],
+      [`🍶 一杯飲む（💰${price}）`, () => drink(host, price)],
+      ['👂 うわさを聞く', () => { G.passTime(30); talk([[host, village ? 'ここだけの話よ…' : '…最近こんな話を聞きましたよ。'], [host, pickRumor()]]); }],
       ['やめる', () => {}],
     ] }]);
   }
@@ -2534,7 +2536,7 @@
   // その夜の 眠りは 浅く（回復 半分）、次の朝は 二日酔いで 寝坊して HP も 減る。3杯目で つぶれる
   function drink(host, price) {
     const s = S();
-    if (s.gold < price) return talk([[host, 'あら、お財布が さみしいみたいね。']]);
+    if (s.gold < price) return talk([[host, 'あら、お財布がさみしいみたいね。']]);
     s.gold -= price;
     s.drinks = s.drinkDay === s.day ? (s.drinks || 0) + 1 : 1;
     s.drinkDay = s.day;
@@ -2544,15 +2546,15 @@
     Sound.sfx('coin');
     G.save();
     render0();
-    const L = [[host, G.pick(['はい、どうぞ。今日も おつかれさま。', 'ゆっくり していって。', 'ほどほどに ね。'])], ['hero', 'ぷはー…。']];
-    L.push(['sys', `${h ? `少し 体の 痛みを 忘れた。（HP +${h}）<br>` : ''}おしゃべりが 止まらない。…気がつくと、${before} だった 時計が <b>${G.clockText()}</b>。`]);
+    const L = [[host, G.pick(['はい、どうぞ。今日もおつかれさま。', 'ゆっくりしていって。', 'ほどほどにね。'])], ['hero', 'ぷはー…。']];
+    L.push(['sys', `${h ? `少し体の痛みを忘れた。（HP +${h}）<br>` : ''}おしゃべりが止まらない。…気がつくと、${before}だった時計が <b>${G.clockText()}</b>。`]);
     L.push([host, pickRumor()]);
     if (s.drinks >= 3 || G.hourNow() >= 24) {
-      L.push(['hero', 'もう 一杯…… あれ…？'], ['sys', '目の前が ぐるぐる 回って、そのまま 眠りこんでしまった。']);
+      L.push(['hero', 'もう一杯……あれ…？'], ['sys', '目の前がぐるぐる回って、そのまま眠りこんでしまった。']);
       return talk(L, () => wake('bench', 0.2));
     }
-    if (s.drinks === 2) L.push(['sys', '（飲みすぎた… 今夜は ちゃんと 眠れないかも。あしたが こわい）']);
-    else L.push(['sys', '（お酒を 飲んだ 夜は 眠りが 浅い。あしたの 朝が ちょっと 心配だ）']);
+    if (s.drinks === 2) L.push(['sys', '（飲みすぎた…今夜はちゃんと眠れないかも。あしたがこわい）']);
+    else L.push(['sys', '（お酒を飲んだ夜は眠りが浅い。あしたの朝がちょっと心配だ）']);
     talk(L);
   }
 
@@ -2561,7 +2563,7 @@
     const hasShiori = (M.town.npcs || []).includes('shiori');
     const opts = books.map((b) => [`📖 ${esc(b.title)}`, () => (G.passTime(20), talk)([['sys', `<b>『${esc(b.title)}』</b>`], ...b.pages.map((t) => ['sys', esc(t)])], booksMenu)]);
     opts.push(['やめる', () => {}]);
-    talk([['sys', hasShiori ? '本屋。シオリが 店番を しながら 原稿を 書いている。立ち読み 自由。' : '本屋。いろんな 本が 並んでいる。立ち読み 自由。'], { choices: opts }]);
+    talk([['sys', hasShiori ? '本屋。シオリが店番をしながら原稿を書いている。立ち読み自由。' : '本屋。いろんな本が並んでいる。立ち読み自由。'], { choices: opts }]);
   }
 
   // 中古屋：日がわりの品ぞろえ。安いけど 欠陥つき（たまに 欠陥なし）
@@ -2578,9 +2580,9 @@
     return out;
   }
   function usedMenu() {
-    shopScreen('♻️ 中古屋', null, '「新品の 半額だよ。…ちょっと クセは あるけどね。返品は お断り。」', () => {
+    shopScreen('♻️ 中古屋', null, '「新品の半額だよ。…ちょっとクセはあるけどね。返品はお断り。」', () => {
       const s = S();
-      const rows = [{ head: `${s.day}日目の 品ぞろえ（毎日 入れかわる）` }];
+      const rows = [{ head: `${s.day}日目の品ぞろえ（毎日入れかわる）` }];
       usedStock().forEach((u) => {
         const key = `${u.g.id}:${u.flaw}`;
         const owned = s.usedGear.includes(key);
@@ -2596,11 +2598,11 @@
       });
       if (!s.car.owned) {
         const p = priceOf(250);
-        rows.push({ icon: '🛻', cls: 'relic', name: '中古の 軽トラ（ボロい）', sub: '車', desc: 'ガソリン 5L つき。町の 外で 乗れる。', btn: `💰${p}`, ok: s.gold >= p, act: (re) => {
-          s.gold -= p; s.car.owned = true; s.car.fuel = 5; Sound.sfx('levelup'); G.save(); G.toast('🛻 軽トラを 手に入れた！', 'gold'); re();
+        rows.push({ icon: '🛻', cls: 'relic', name: '中古の軽トラ（ボロい）', sub: '車', desc: 'ガソリン5Lつき。町の外で乗れる。', btn: `💰${p}`, ok: s.gold >= p, act: (re) => {
+          s.gold -= p; s.car.owned = true; s.car.fuel = 5; Sound.sfx('levelup'); G.save(); G.toast('🛻 軽トラを手に入れた！', 'gold'); re();
         } });
       }
-      rows.push({ head: 'いま 身につけている物' });
+      rows.push({ head: 'いま身につけている物' });
       ['glove', 'cloth'].forEach((slot) => {
         const e = G.equipped(slot);
         rows.push({ icon: slot === 'glove' ? '🧤' : '🥋', name: e ? `${e.g.name}${e.flaw && e.flaw !== 'none' ? `（${ST.FLAWS[e.flaw].name}）` : ''}` : 'なし', desc: '' });
@@ -2615,18 +2617,18 @@
     const need = s.car.max - s.car.fuel;
     if (need <= 0) return talk([['sys', '店員「満タンですよ〜。」']]);
     const p = need * per;
-    talk([['sys', `店員「いらっしゃいませ〜。1L ${per} ゴールドです。」<br>⛽ ${s.car.fuel}/${s.car.max}`], { choices: [
+    talk([['sys', `店員「いらっしゃいませ〜。1L ${per}ゴールドです。」<br>⛽ ${s.car.fuel}/${s.car.max}`], { choices: [
       [`満タン（💰${p}）`, () => {
         if (s.gold < p) {
           const can = Math.floor(s.gold / per);
-          if (can <= 0) return talk([['sys', 'お金が 足りない…']]);
+          if (can <= 0) return talk([['sys', 'お金が足りない…']]);
           s.gold -= can * per;
           s.car.fuel += can;
         } else { s.gold -= p; s.car.fuel = s.car.max; }
         Sound.sfx('coin');
         G.save();
         render0();
-        talk([['sys', `⛽ ${s.car.fuel}/${s.car.max} に なった。`]]);
+        talk([['sys', `⛽ ${s.car.fuel}/${s.car.max}になった。`]]);
       }],
       ['やめる', () => {}],
     ] }]);
@@ -2638,22 +2640,22 @@
     const home = ST.HOMES[s.home.tier];
     const town = townDef(s.home.town);
     const opts = [];
-    if (s.clinicOpen) opts.push([`🙆 施術する（待っている客 ${s.customers.length}人）`, () => (s.customers.length ? leaveTo(clinicScreen) : talk([['sys', '今日の お客は もう いない。眠れば 明日の お客が 来る。']]))]);
-    else opts.push(['🙆 施術する', () => talk([['sys', s.lv >= 3 ? 'まだ 開業の 許しが ない。テノヒラ村の 道場で 師匠に 会おう。' : 'レベル3に なったら、師匠が 開業を 許してくれるらしい。']])]);
-    if (s.mom === 'myhouse' && home.where === 'house') opts.push(['💬 母さんと 話す', () => talk([['mom', G.pick(['ここ、日当たりが いいね。', 'あんたの 整体院、毎日 にぎやかね。', '一緒に 暮らせて うれしい。'])]])]);
+    if (s.clinicOpen) opts.push([`🙆 施術する（待っている客${s.customers.length}人）`, () => (s.customers.length ? leaveTo(clinicScreen) : talk([['sys', '今日のお客はもういない。眠れば明日のお客が来る。']]))]);
+    else opts.push(['🙆 施術する', () => talk([['sys', s.lv >= 3 ? 'まだ開業の許しがない。テノヒラ村の道場で師匠に会おう。' : 'レベル3になったら、師匠が開業を許してくれるらしい。']])]);
+    if (s.mom === 'myhouse' && home.where === 'house') opts.push(['💬 母さんと話す', () => talk([['mom', G.pick(['ここ、日当たりがいいね。', 'あんたの整体院、毎日にぎやかね。', '一緒に暮らせてうれしい。'])]])]);
     if (home.sleep) opts.push(['💤 眠る（つぎの日へ・HP全回復）', () => sleep('room', 0)]);
-    else if (home.where === 'bench') opts.push(['💤 ここで 野宿する（HP 30%回復）', () => sleep('bench', 0)]);
-    if (s.spouse) opts.push([`💕 ${partner(s.spouse).name}と 話す`, () => talk([[{ name: partner(s.spouse).name, look: partner(s.spouse).look }, G.pick(['おかえり！ 今日も おつかれさま。', 'ごはん できてるよ。', 'あなたの 手、あったかいね。'])]])]);
+    else if (home.where === 'bench') opts.push(['💤 ここで野宿する（HP 30%回復）', () => sleep('bench', 0)]);
+    if (s.spouse) opts.push([`💕 ${partner(s.spouse).name}と話す`, () => talk([[{ name: partner(s.spouse).name, look: partner(s.spouse).look }, G.pick(['おかえり！ 今日もおつかれさま。', 'ごはんできてるよ。', 'あなたの手、あったかいね。'])]])]);
     opts.push(['やめる', () => {}]);
-    talk([['sys', `<b>${esc(home.name)}</b>（${esc(town.name)}）<br>評判 ${s.rep}`], { choices: opts }]);
+    talk([['sys', `<b>${esc(home.name)}</b>（${esc(town.name)}）<br>評判${s.rep}`], { choices: opts }]);
   }
 
   // where: 'mom'（母さんの家）| 'inn'（宿屋）| 'room'（自分の部屋・家）| 'bench'（野宿）
   // where: 'mom'（母さんの家）| 'inn'（宿屋）| 'room'（自分の部屋・家）| 'bench'（野宿）
   function sleep(where, price) {
     const s = S();
-    if (where !== 'inn' && G.hourNow() < 18) return talk([['hero', 'まだ 明るい…。もう少し 動ける。'], ['sys', `（眠れるのは 18:00 から。いまは ${G.clockText()}）`]]);
-    if (price && s.gold < price) return talk([['sys', 'お金が 足りない…']]);
+    if (where !== 'inn' && G.hourNow() < 18) return talk([['hero', 'まだ明るい…。もう少し動ける。'], ['sys', `（眠れるのは18:00から。いまは${G.clockText()}）`]]);
+    if (price && s.gold < price) return talk([['sys', 'お金が足りない…']]);
     s.gold -= price;
     wake(where, where === 'bench' ? 0.2 : 1);
   }
@@ -2668,7 +2670,7 @@
   function roughWarn() {
     const n = S().rough || 0;
     if (!n) return [];
-    return [['sys', n >= 2 ? `（外で 寝る日が ${n}日 続いている。もう 体が もたない…。宿屋か 家で ちゃんと 寝よう）` : '（昨日も 外で 寝た。続けると 体を こわすかも…）']];
+    return [['sys', n >= 2 ? `（外で寝る日が${n}日続いている。もう体がもたない…。宿屋か家でちゃんと寝よう）` : '（昨日も外で寝た。続けると体をこわすかも…）']];
   }
 
   // 24時を 過ぎて 倒れる
@@ -2679,9 +2681,9 @@
     // 人の 家・店の 中で 倒れたら ベンチ代わりには ならない。病院に 運ばれる（診察代は かかるが 体力は 回復する）
     if (t && !mine && t !== 'dojo') {
       const fee = priceOf(60);
-      return talk([['hero', 'ふらふら… もう 限界だ…。'], ['sys', `${esc(M.room.def.name || '人の 家')}の 中で 眠りこんでしまった。…倒れているのを 見つけた 人が 病院に 運んでくれた。`]], () => wake('hospital', 1, { fee }));
+      return talk([['hero', 'ふらふら…もう限界だ…。'], ['sys', `${esc(M.room.def.name || '人の家')}の中で眠りこんでしまった。…倒れているのを見つけた人が病院に運んでくれた。`]], () => wake('hospital', 1, { fee }));
     }
-    talk([['hero', 'ふらふら… もう 限界だ…。'], ['sys', 'その場で 眠りこんでしまった。']], () => wake('bench', 0.2));
+    talk([['hero', 'ふらふら…もう限界だ…。'], ['sys', 'その場で眠りこんでしまった。']], () => wake('bench', 0.2));
   }
 
   // 朝が来る。where: 'mom' | 'inn' | 'room' | 'bench' | 'dojo' | 'field'、rate: HP の回復割合
@@ -2697,7 +2699,7 @@
       rate *= 0.5;
       hurt += 0.05 * s.drinks;
       wakeAt += 60 * Math.min(3, s.drinks + 1);
-      lines.push(['hero', s.drinks >= 2 ? '頭が ガンガンする…… 飲みすぎた……。' : 'うう… ちょっと 頭が 重い…。'], ['sys', 'お酒の せいで 眠りが 浅かった。（回復 半分・寝坊）']);
+      lines.push(['hero', s.drinks >= 2 ? '頭がガンガンする……飲みすぎた……。' : 'うう…ちょっと頭が重い…。'], ['sys', 'お酒のせいで眠りが浅かった。（回復半分・寝坊）']);
       s.drinks = 0;
     }
     // 外で 寝る 日が 何日 続いているか（ちゃんとした 所で 寝たら 0 に 戻る）
@@ -2706,19 +2708,19 @@
     if (where === 'bench' || where === 'field') {
       const kind = where === 'field' ? 'field' : townDef(s.town).theme;
       const roll = () => Math.random();
-      if (where === 'bench') lines.push(['hero', 'ベンチは 固いなあ… 体の あちこちが 痛い。']);
-      else lines.push(['hero', '…草むらで 寝ちゃった。']);
-      if (roll() < 0.3) { hurt += 0.1; lines.push(['sys', '夜風で 体が 冷えきった…。（HP 減少）']); }
+      if (where === 'bench') lines.push(['hero', 'ベンチは固いなあ…体のあちこちが痛い。']);
+      else lines.push(['hero', '…草むらで寝ちゃった。']);
+      if (roll() < 0.3) { hurt += 0.1; lines.push(['sys', '夜風で体が冷えきった…。（HP減少）']); }
       if (kind === 'field') {
-        if (roll() < 0.3) { hurt += 0.15; lines.push(['sys', '寝ている ところを 病魔に かじられた！（HP 減少）']); }
+        if (roll() < 0.3) { hurt += 0.15; lines.push(['sys', '寝ているところを病魔にかじられた！（HP減少）']); }
         const lost = Math.floor(s.gold * 0.1);
-        if (lost && roll() < 0.5) { s.gold -= lost; lines.push(['sys', `💰${lost} 落としてしまった…。`]); }
+        if (lost && roll() < 0.5) { s.gold -= lost; lines.push(['sys', `💰${lost}落としてしまった…。`]); }
       } else {
         const city = kind === 'city' || kind === 'shitamachi';
         if (city && roll() < 0.3) {
           rate *= 0.5;
           wakeAt = 5 * 60;
-          lines.push([{ name: 'おまわりさん', look: { skin: '#f3cfae', hair: '#2a2a3a', style: 'short', outfit: '#3a5a9a', pants: '#2a3a5a', extra: 'hat', extraColor: '#2a3a6a' } }, 'ちょっと きみ、起きて。ここで 寝ちゃ だめだよ。…まだ 朝の 5時だけどね。']);
+          lines.push([{ name: 'おまわりさん', look: { skin: '#f3cfae', hair: '#2a2a3a', style: 'short', outfit: '#3a5a9a', pants: '#2a3a5a', extra: 'hat', extraColor: '#2a3a6a' } }, 'ちょっときみ、起きて。ここで寝ちゃだめだよ。…まだ朝の5時だけどね。']);
         }
         const thief = kind === 'shitamachi' ? 0.35 : kind === 'city' ? 0.25 : kind === 'town' ? 0.1 : 0.03;
         if (roll() < thief) {
@@ -2726,28 +2728,28 @@
           if (s.gold >= 10 && (roll() < 0.6 || !items.length)) {
             const g = Math.floor(s.gold * (0.2 + roll() * 0.2));
             s.gold -= g;
-            lines.push(['sys', `目が覚めたら 財布が 軽い…！ 💰${g} 盗まれた。`]);
+            lines.push(['sys', `目が覚めたら財布が軽い…！ 💰${g}盗まれた。`]);
           } else if (items.length) {
             const k = G.pick(items);
             s.items[k]--;
-            lines.push(['sys', `かばんが 開いている…！ ${G.ITEMS[k].icon}${G.ITEMS[k].name}を 盗まれた。`]);
+            lines.push(['sys', `かばんが開いている…！ ${G.ITEMS[k].icon}${G.ITEMS[k].name}を盗まれた。`]);
           }
         }
-        if (kind === 'rural' && roll() < 0.2) { rate += 0.2; lines.push(['sys', '誰かが 毛布を かけてくれていた。…あったかい。']); }
+        if (kind === 'rural' && roll() < 0.2) { rate += 0.2; lines.push(['sys', '誰かが毛布をかけてくれていた。…あったかい。']); }
       }
     }
     // 外で 寝る日が 続くと 体を こわす。2日目から HP が 減り、続くほど 大きく（最大 40%）。警告も 出す
     if (s.rough >= 2) {
       hurt += Math.min(0.4, 0.1 * (s.rough - 1));
-      lines.push(['sys', s.rough >= 3 ? `外で 寝る日が ${s.rough}日 続いている。体が ボロボロだ…。（HP 大きく減少）` : '外で 寝る日が 続いて、体が 休まらない…。（HP 減少）']);
-      lines.push(['hero', s.rough >= 3 ? 'このままじゃ 倒れる…。宿屋か 家で ちゃんと 寝なきゃ…！' : 'そろそろ ちゃんとした 所で 寝ないと やばいな…。']);
+      lines.push(['sys', s.rough >= 3 ? `外で寝る日が${s.rough}日続いている。体がボロボロだ…。（HP大きく減少）` : '外で寝る日が続いて、体が休まらない…。（HP減少）']);
+      lines.push(['hero', s.rough >= 3 ? 'このままじゃ倒れる…。宿屋か家でちゃんと寝なきゃ…！' : 'そろそろちゃんとした所で寝ないとやばいな…。']);
     }
     // 人の 家で 倒れて 病院に 運ばれた：診察代が かかる（体力は 回復する）
     if (where === 'hospital') {
       const fee = opts.fee || 0;
       const pay = Math.min(s.gold, fee);
       s.gold -= pay;
-      lines.push(['sys', '病院で 目を 覚ました。点滴を 打たれて、ぐっすり 眠れたようだ。'], ['sys', `診察代 💰${pay}ゴールド${pay < fee ? '（持ち合わせが 足りない 分は 負けて もらった）' : ''}`]);
+      lines.push(['sys', '病院で目を覚ました。点滴を打たれて、ぐっすり眠れたようだ。'], ['sys', `診察代 💰${pay}ゴールド${pay < fee ? '（持ち合わせが足りない分は負けてもらった）' : ''}`]);
     }
     if (s.spouse) rate = Math.max(rate, 1);
     s.hp = Math.min(G.maxHp(), Math.round(s.hp + G.maxHp() * rate));
@@ -2757,15 +2759,15 @@
     s.dayFought = false;
     newCustomers();
     const diff = s.hp - before;
-    lines.push(['sys', `${s.day}日目の 朝（${Math.floor(wakeAt / 60)}:00）。HP ${diff >= 0 ? `が ${diff} 回復した` : `が ${-diff} 減った`}。（${s.hp}/${G.maxHp()}）`]);
+    lines.push(['sys', `${s.day}日目の朝（${Math.floor(wakeAt / 60)}:00）。HP${diff >= 0 ? `が${diff}回復した` : `が${-diff}減った`}。（${s.hp}/${G.maxHp()}）`]);
     if (where === 'mom') {
       const ch = Math.min(ST.MOM.length - 1, Math.floor(s.unlocked / 3));
       lines.push(['mom', G.pick(ST.MOM[ch])]);
     }
-    if (s.clinicOpen) lines.push(['sys', `${townDef(s.home.town).name}の 整体院に お客が ${s.customers.length}人 来ている。`]);
+    if (s.clinicOpen) lines.push(['sys', `${townDef(s.home.town).name}の整体院にお客が${s.customers.length}人来ている。`]);
     if (s.spouse && where === 'room') {
       const gift = G.gainGold(30 + s.unlocked * 10, true);
-      lines.push([{ name: partner(s.spouse).name, look: partner(s.spouse).look }, `おはよう！ これ、少しだけど 足しにして。（💰${gift}）`]);
+      lines.push([{ name: partner(s.spouse).name, look: partner(s.spouse).look }, `おはよう！ これ、少しだけど足しにして。（💰${gift}）`]);
     }
     // 家賃：持ち金に かかわらず 払うか 選べる（最後に 選択肢を 出す）
     if (!s.evicted && s.day >= s.rent.due) lines.push(...rentDue(where));
@@ -2790,9 +2792,9 @@
     const home = where === 'mom';
     const evictFn = home ? evictNow : evictPhone;
     const L = home
-      ? [['sys', '朝、大家の ヤスダが 家賃を 取りに 来た。']]
-      : [['sys', '📞 電話が 鳴った。…大家の ヤスダからだ。'], ['yasuda', '家に 寄ったけど 留守だったよ。']];
-    L.push(['yasuda', r.overdue ? `たまってる 家賃 ${r.amount}G、今日こそ 払って もらうよ。` : `家賃 ${r.amount}G、お願いね。`]);
+      ? [['sys', '朝、大家のヤスダが家賃を取りに来た。']]
+      : [['sys', '📞 電話が鳴った。…大家のヤスダからだ。'], ['yasuda', '家に寄ったけど留守だったよ。']];
+    L.push(['yasuda', r.overdue ? `たまってる家賃${r.amount}G、今日こそ払ってもらうよ。` : `家賃${r.amount}G、お願いね。`]);
     const pay = () => {
       s.gold -= r.amount;
       r.overdue = 0;
@@ -2800,7 +2802,7 @@
       G.save();
       Sound.sfx('coin');
       render0();
-      talk([['yasuda', home ? `${r.amount}G、たしかに。次は ${r.due}日目ね。` : `振り込み 確認したよ。次は ${r.due}日目ね。`]]);
+      talk([['yasuda', home ? `${r.amount}G、たしかに。次は${r.due}日目ね。` : `振り込み確認したよ。次は${r.due}日目ね。`]]);
     };
     // 払わない。1回目は 猶予、2回目は 追い出し
     const skip = (lines) => {
@@ -2809,14 +2811,14 @@
       r.overdue = 1;
       r.due = s.day + ST.RENT.grace;
       G.save();
-      talk([...lines, ['yasuda', `…しょうがないな。${ST.RENT.grace}日だけ 待つよ。`],
-        ['sys', `<span class="warn">${r.due}日目の 朝までに 家賃を 払わないと、家を 追い出される！</span><br>（母さんの家で 先に 払うこともできる）`]]);
+      talk([...lines, ['yasuda', `…しょうがないな。${ST.RENT.grace}日だけ待つよ。`],
+        ['sys', `<span class="warn">${r.due}日目の朝までに家賃を払わないと、家を追い出される！</span><br>（母さんの家で先に払うこともできる）`]]);
     };
-    const warn = r.overdue ? '（家を 追い出される）' : `（${ST.RENT.grace}日 待ってもらう）`;
-    L.push({ text: `家賃 ${r.amount}G。持ち金 💰${s.gold}`, plain: true, choices: [
+    const warn = r.overdue ? '（家を追い出される）' : `（${ST.RENT.grace}日待ってもらう）`;
+    L.push({ text: `家賃${r.amount}G。持ち金 💰${s.gold}`, plain: true, choices: [
       ...(s.gold >= r.amount ? [[`💴 払う（💰${r.amount}）`, pay]] : []),
-      [`${s.gold >= r.amount ? '払わない' : '払えない'}${warn}`, () => skip([['hero', s.gold >= r.amount ? '…すみません、今は 払えません。' : '…すみません、お金が 足りなくて。']])],
-      ...(home ? [[`🤫 居留守を 使う${warn}`, () => skip([['sys', '息を ひそめて、布団に もぐった。'], ['yasuda', '…おーい。いないのかい？ …いるのは わかってるんだよ。']])]] : []),
+      [`${s.gold >= r.amount ? '払わない' : '払えない'}${warn}`, () => skip([['hero', s.gold >= r.amount ? '…すみません、今は払えません。' : '…すみません、お金が足りなくて。']])],
+      ...(home ? [[`🤫 居留守を使う${warn}`, () => skip([['sys', '息をひそめて、布団にもぐった。'], ['yasuda', '…おーい。いないのかい？ …いるのはわかってるんだよ。']])]] : []),
     ] });
     return L;
   }
@@ -2893,12 +2895,12 @@
     G.view(
       `${G.statusBar()}<div class="page">
         <h2>🙆 ${esc(S().name)}整体院</h2>
-        <p class="small-note">${esc(home.name)}（${esc(town.name)}）／ 評判 ${s.rep} ／ 施術 ${s.stats.treated || 0}人</p>
+        <p class="small-note">${esc(home.name)}（${esc(town.name)}）／ 評判${s.rep} ／ 施術${s.stats.treated || 0}人</p>
         ${s.customers.map((c, k) => `<button class="cust ${c.nasty ? 'nasty' : ''}" data-act="treat" data-arg="${k}">
           <img src="${Chara.portrait(c.look, 64, c.nasty ? 'angry' : '').toDataURL()}" alt="">
-          <span><b>${esc(c.name)}</b>${c.nasty ? ' <span class="tag weak">やっかい</span>' : ''}<br><small>「${esc(G.STAGES[c.topic].topic)}が つらい」 料金 💰${feeOf(c)}${c.nasty ? ' ＋経験値たっぷり' : ''}</small></span>
-        </button>`).join('') || '<p class="empty">今日の お客は みんな 帰った。</p>'}
-        <p class="small-note">ふつうの客は 1問。やっかいな客は むずかしめの 3問で、2問 正解すれば 満足する。</p>
+          <span><b>${esc(c.name)}</b>${c.nasty ? ' <span class="tag weak">やっかい</span>' : ''}<br><small>「${esc(G.STAGES[c.topic].topic)}がつらい」料金 💰${feeOf(c)}${c.nasty ? ' ＋経験値たっぷり' : ''}</small></span>
+        </button>`).join('') || '<p class="empty">今日のお客はみんな帰った。</p>'}
+        <p class="small-note">ふつうの客は1問。やっかいな客はむずかしめの3問で、2問正解すれば満足する。</p>
       </div>
       <nav class="menu"><button class="btn wide" data-act="back">もどる</button></nav>`,
       {
@@ -2923,10 +2925,10 @@
     };
     busy = true;
     G.view(`<div class="center-screen"><img class="cust-big" src="${Chara.portrait(c.look, 120, c.nasty ? 'angry' : '').toDataURL()}" alt=""></div>`);
-    talk([[who, c.line, c.nasty ? 'angry' : ''], ['hero', 'では、診て いきますね。']], () => {
+    talk([[who, c.line, c.nasty ? 'angry' : ''], ['hero', 'では、診ていきますね。']], () => {
       G.calmQuiz({
         head: `🙆 施術：${esc(c.name)}`,
-        intro: c.nasty ? '（むずかしい 質問が 3つ 来る。2つ 当てれば 満足してもらえる）' : `（「${esc(G.STAGES[c.topic].topic)}」の 知識で 施術しよう）`,
+        intro: c.nasty ? '（むずかしい質問が3つ来る。2つ当てれば満足してもらえる）' : `（「${esc(G.STAGES[c.topic].topic)}」の知識で施術しよう）`,
         count: c.nasty ? 3 : 1,
         source,
         onDone: (correct) => {
@@ -2942,14 +2944,14 @@
             ups = G.gainXp(xp);
             s.rep += c.nasty ? 3 : 1;
             if (c.nasty) s.stats.nasty = (s.stats.nasty || 0) + 1;
-            reply = c.nasty ? '……ふん。まあ、悪くは なかったわ。また 来てあげる。' : 'わあ、体が かるい！ ありがとう！';
-            msg = `💰 ${g} ゴールド ／ けいけんち +${xp} ／ 評判 +${c.nasty ? 3 : 1}`;
+            reply = c.nasty ? '……ふん。まあ、悪くはなかったわ。また来てあげる。' : 'わあ、体がかるい！ ありがとう！';
+            msg = `💰 ${g}ゴールド ／ けいけんち +${xp} ／ 評判 +${c.nasty ? 3 : 1}`;
             Sound.sfx('coin');
           } else {
             const g = G.gainGold(Math.round(fee / 4), true);
             s.rep = Math.max(0, s.rep - 2);
-            reply = c.nasty ? 'ほら やっぱり。お金 返して…とは 言わないけど。' : 'うーん… あんまり 変わらない かも。';
-            msg = `💰 ${g} ゴールド（少しだけ）／ 評判 -2`;
+            reply = c.nasty ? 'ほらやっぱり。お金返して…とは言わないけど。' : 'うーん…あんまり変わらないかも。';
+            msg = `💰 ${g}ゴールド（少しだけ）／ 評判 -2`;
             Sound.sfx('wrong');
           }
           G.save();
@@ -2969,22 +2971,22 @@
     if (s.cleared.includes(last) && !s.flags['thx' + last]) {
       s.flags['thx' + last] = true;
       G.save();
-      return talk([['shisho', '弟子よ。おぬしの おかげで わしの 足も ほれ、この通りじゃ。'], ['shisho', 'もう 教えることは ない。…と言いたいが、学びに 終わりは ないぞ。']]);
+      return talk([['shisho', '弟子よ。おぬしのおかげでわしの足もほれ、この通りじゃ。'], ['shisho', 'もう教えることはない。…と言いたいが、学びに終わりはないぞ。']]);
     }
     if (!s.clinicOpen && s.lv >= 3) {
       return talk([
-        ['shisho', 'ほう、レベル3に なったか。手つきも 様に なってきたのう。'],
-        ['shisho', 'よかろう。今日から 整体の 店を 開くことを 許す。'],
-        ['shisho', '最初は 店も 何も ない。ひろばの ベンチで「整体やってます」と 札を 出すところからじゃ。ほっほっ。'],
-        ['shisho', '稼いで テントを 買い、部屋を 借り、いつかは 母を 呼べる 家を 持て。'],
+        ['shisho', 'ほう、レベル3になったか。手つきも様になってきたのう。'],
+        ['shisho', 'よかろう。今日から整体の店を開くことを許す。'],
+        ['shisho', '最初は店も何もない。ひろばのベンチで「整体やってます」と札を出すところからじゃ。ほっほっ。'],
+        ['shisho', '稼いでテントを買い、部屋を借り、いつかは母を呼べる家を持て。'],
         { fn: () => { s.clinicOpen = true; newCustomers(); G.save(); } },
-        ['sys', '🎉 整体院を 開業した！<br>ひろばの ベンチで「施術する」と お客を 診られる。<br>眠るたびに 新しい お客が 来る。'],
-        ['shisho', 'やっかいな 客ほど、おぬしを 鍛えてくれる。逃げるでないぞ。'],
+        ['sys', '🎉 整体院を開業した！<br>ひろばのベンチで「施術する」とお客を診られる。<br>眠るたびに新しいお客が来る。'],
+        ['shisho', 'やっかいな客ほど、おぬしを鍛えてくれる。逃げるでないぞ。'],
       ]);
     }
     const opts = [
       ['🥋 稽古をつけてもらう（1日1回）', () => {
-        if (s.trainedDay === s.day) return talk([['shisho', '今日の 稽古は 終わりじゃ。体を 休めよ。']]);
+        if (s.trainedDay === s.day) return talk([['shisho', '今日の稽古は終わりじゃ。体を休めよ。']]);
         s.trainedDay = s.day;
         G.passTime(60);
         G.save();
@@ -2993,7 +2995,7 @@
       ['💬 話を聞く', () => talk([['shisho', G.pick(G.WORDS.length ? G.WORDS : ['…'])]])],
       ['やめる', () => {}],
     ];
-    if (!s.clinicOpen) opts.splice(1, 0, ['開業のこと', () => talk([['shisho', `店を 開くのは レベル3に なってからじゃ。（いま Lv${s.lv}）`]])]);
+    if (!s.clinicOpen) opts.splice(1, 0, ['開業のこと', () => talk([['shisho', `店を開くのはレベル3になってからじゃ。（いまLv${s.lv}）`]])]);
     talk([['shisho', 'よう来た。'], { choices: opts }]);
   }
 
@@ -3002,25 +3004,25 @@
   function agencyMenu() {
     const s = S();
     const fee = priceOf(ST.AGENCY.fee);
-    if (s.spouse) return talk([['ohana', `${esc(partner(s.spouse).name)}さんと お幸せに〜！ 式の 写真、飾ってあるわよ。`]]);
+    if (s.spouse) return talk([['ohana', `${esc(partner(s.spouse).name)}さんとお幸せに〜！ 式の写真、飾ってあるわよ。`]]);
     if (!s.agency) {
       return talk([
-        ['ohana', 'いらっしゃい！ ここは 結婚相談所「えにし」よ〜。'],
-        ['ohana', `入会金は ${fee.toLocaleString()} ゴールド。それと… 住所が ないと 入会できないの。`],
+        ['ohana', 'いらっしゃい！ ここは結婚相談所「えにし」よ〜。'],
+        ['ohana', `入会金は${fee.toLocaleString()}ゴールド。それと…住所がないと入会できないの。`],
         { choices: [[`入会する（💰${fee.toLocaleString()}）`, () => {
-          if (s.home.tier < ST.AGENCY.needHome) return talk([['ohana', 'あら、ベンチ暮らし？ せめて テントくらいは 用意してね。']]);
-          if (s.gold < fee) return talk([['ohana', 'お金が 足りないみたい。整体院で がんばって！']]);
+          if (s.home.tier < ST.AGENCY.needHome) return talk([['ohana', 'あら、ベンチ暮らし？ せめてテントくらいは用意してね。']]);
+          if (s.gold < fee) return talk([['ohana', 'お金が足りないみたい。整体院でがんばって！']]);
           s.gold -= fee;
           s.agency = true;
           G.save();
           Sound.sfx('levelup');
-          talk([['ohana', 'ようこそ〜！ さっそく 素敵な 方々を ご紹介するわね。']], agencyMenu);
+          talk([['ohana', 'ようこそ〜！ さっそく素敵な方々をご紹介するわね。']], agencyMenu);
         }], ['やめる', () => {}]] },
       ]);
     }
-    const opts = ST.PARTNERS.map((p) => [`💗 ${p.name}（好感度 ${s.love[p.id] || 0}）`, () => partnerMenu(p)]);
+    const opts = ST.PARTNERS.map((p) => [`💗 ${p.name}（好感度${s.love[p.id] || 0}）`, () => partnerMenu(p)]);
     opts.push(['やめる', () => {}]);
-    talk([['ohana', 'どなたと 会う？ デートは 1日1回までよ。'], { choices: opts }]);
+    talk([['ohana', 'どなたと会う？ デートは1日1回までよ。'], { choices: opts }]);
   }
 
   function partnerMenu(p) {
@@ -3030,7 +3032,7 @@
     if (!s.flags['met_' + p.id]) {
       s.flags['met_' + p.id] = true;
       G.save();
-      return talk([[who, p.intro], ['ohana', `ヒント：${esc(p.name)}さんは 「${esc(p.hint)}」 らしいわよ。`]], () => partnerMenu(p));
+      return talk([[who, p.intro], ['ohana', `ヒント：${esc(p.name)}さんは「${esc(p.hint)}」らしいわよ。`]], () => partnerMenu(p));
     }
     const ring = priceOf(ST.AGENCY.ring);
     const opts = ST.DATE_SPOTS.map((sp) => {
@@ -3039,14 +3041,14 @@
     });
     if (love >= 100) opts.unshift([`💍 プロポーズする（指輪 💰${ring.toLocaleString()}）`, () => propose(p, ring)]);
     opts.push(['もどる', agencyMenu]);
-    talk([[who, love >= 100 ? 'ねえ… 最近、あなたの ことばかり 考えてる。' : love >= 50 ? 'また 会えて うれしい！' : 'こんにちは。今日は どこへ 行く？'], { choices: opts }]);
+    talk([[who, love >= 100 ? 'ねえ…最近、あなたのことばかり考えてる。' : love >= 50 ? 'また会えてうれしい！' : 'こんにちは。今日はどこへ行く？'], { choices: opts }]);
   }
 
   function goDate(p, sp, price) {
     const s = S();
     const who = { name: p.name, look: p.look };
-    if (s.datedDay === s.day) return talk([['ohana', '今日は もう デートしたでしょ〜。また 明日ね。']]);
-    if (s.gold < price) return talk([['sys', 'お金が 足りない…']]);
+    if (s.datedDay === s.day) return talk([['ohana', '今日はもうデートしたでしょ〜。また明日ね。']]);
+    if (s.gold < price) return talk([['sys', 'お金が足りない…']]);
     s.gold -= price;
     s.datedDay = s.day;
     G.passTime(120);
@@ -3057,9 +3059,9 @@
     const q = G.pick(G.ALLQ.filter((x) => x.area <= s.unlocked));
     const ch = G.shuffle(q.c.map((t, i) => ({ t, ok: i === q.a })));
     talk([
-      ['sys', `${sp.name}へ 出かけた。`],
-      [who, liked ? 'わあ… ここ、すごく 好き！' : G.pick(p.lines)],
-      [who, 'ねえ、整体師さんに 聞いてみたかったんだけど…'],
+      ['sys', `${sp.name}へ出かけた。`],
+      [who, liked ? 'わあ…ここ、すごく好き！' : G.pick(p.lines)],
+      [who, 'ねえ、整体師さんに聞いてみたかったんだけど…'],
       { text: `${esc(p.name)}「${esc(q.q)}」`, plain: true, choices: ch.map((c) => [esc(c.t), () => {
         const right = c.ok;
         G.recordAnswer(q, right);
@@ -3069,8 +3071,8 @@
         G.save();
         Sound.sfx(right ? 'heal' : 'wrong');
         talk([
-          [who, right ? 'すごい！ そうなんだ… かっこいいね。' : `えっ、そうなの？ …本で 読んだのと ちがうかも。<br><small>（正解：${esc(q.c[q.a])}）</small>`],
-          ['sys', `💗 好感度 +${gain}（${s.love[p.id]}/100）${liked ? '<br>好きな 場所だったようだ！' : ''}`],
+          [who, right ? 'すごい！ そうなんだ…かっこいいね。' : `えっ、そうなの？ …本で読んだのとちがうかも。<br><small>（正解：${esc(q.c[q.a])}）</small>`],
+          ['sys', `💗 好感度 +${gain}（${s.love[p.id]}/100）${liked ? '<br>好きな場所だったようだ！' : ''}`],
         ], () => render0());
       }]) },
     ]);
@@ -3079,17 +3081,17 @@
   function propose(p, ring) {
     const s = S();
     const who = { name: p.name, look: p.look };
-    if (s.home.tier < 3) return talk([['ohana', 'プロポーズの 前に… ふたりで 住める 所が いるわよ？（レンタルスペース以上）']]);
-    if (s.gold < ring) return talk([['ohana', '指輪の お金が 足りないわ〜。']]);
+    if (s.home.tier < 3) return talk([['ohana', 'プロポーズの前に…ふたりで住める所がいるわよ？（レンタルスペース以上）']]);
+    if (s.gold < ring) return talk([['ohana', '指輪のお金が足りないわ〜。']]);
     s.gold -= ring;
     s.spouse = p.id;
     G.save();
     Sound.sfx('levelup');
     talk([
-      ['hero', `${esc(p.name)}さん。…結婚して ください。`],
+      ['hero', `${esc(p.name)}さん。…結婚してください。`],
       [who, '……はい！ よろこんで！'],
       ['ohana', 'おめでとう〜〜〜！！ 🎉'],
-      ['sys', `💍 ${esc(p.name)}と 結婚した！<br>毎朝 お小遣いを くれて、どこで 寝ても HPが 全回復する。`],
+      ['sys', `💍 ${esc(p.name)}と結婚した！<br>毎朝お小遣いをくれて、どこで寝てもHPが全回復する。`],
     ], () => render0());
   }
 

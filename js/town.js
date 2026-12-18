@@ -1100,7 +1100,12 @@
       L.push(['sys', `母さんが退院した。${esc(townDef(s.home.town).name)}のわが家で一緒に暮らせるようになった！`]);
       return talk(L, () => { staticLayer = null; enterRoom(M.room.b, { quiet: true }); });
     }
-    L.push(['mom', G.pick(ST.MOM_HOSPITAL)]);
+    // 話すたびに 1行目から 順番に。最後の 行まで 行ったら そこで 止まる（洞窟の 住人 HOME_FOLKS と 同じ）。
+    // 進み具合は セーブの flags.momHosp（古い セーブに 無ければ 0＝1行目から）
+    const n = s.flags.momHosp || 0;
+    s.flags.momHosp = n + 1;
+    G.save();
+    L.push(['mom', ST.MOM_HOSPITAL[Math.min(n, ST.MOM_HOSPITAL.length - 1)]]);
     talk(L);
   }
 

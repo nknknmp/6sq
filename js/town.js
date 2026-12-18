@@ -2806,8 +2806,8 @@
     };
     // 払わない。1回目は 猶予、2回目は 追い出し
     const skip = (lines) => {
-      // 追い出しの 会話は 玄関の 音・電話の 着信を とばして 続ける
-      if (r.overdue) return talk(lines, () => evictFn(1));
+      // 追い出しの 会話。家なら 玄関を たたく 音（1行目）から 出す（2026-12-19 ユーザー判断）。電話は 着信を とばして 続ける
+      if (r.overdue) return talk(lines, () => (home ? evictFn(0) : evictFn(1)));
       r.overdue = 1;
       r.due = s.day + ST.RENT.grace;
       G.save();

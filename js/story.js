@@ -498,7 +498,7 @@
         { name: '腰を痛めた大工のゴロウ', x: 12, y: 6, dir: 'left', look: { skin: '#e6b48f', hair: '#3a3a3a', style: 'short', outfit: '#6a8aa8', pants: '#3a3a4a', extra: 'bandana', extraColor: '#e8e0d0' },
           lines: ['屋根から落ちてな！ わっはっは、腰は痛えが骨は丈夫だ。', '札？ いらねえよ。痛えから無茶しねえで済むんだ。'] },
         // 国に認められた公式医療（保険治療）の人たち。perTalk: 話すたびに次の行（最後の行で止まる）
-        { id: 'doc_yanagi', name: '内科医のヤナギ', x: 6, y: 6, dir: 'down', perTalk: true, look: { skin: '#f3cfae', hair: '#8a8a94', style: 'short', outfit: '#f4f4f8', pants: '#3a3a4a', extra: 'glasses' },
+        { id: 'doc_yanagi', name: 'リハビリ医のヤナギ', x: 6, y: 6, dir: 'down', perTalk: true, look: { skin: '#f3cfae', hair: '#8a8a94', style: 'short', outfit: '#f4f4f8', pants: '#3a3a4a', extra: 'glasses' },
           lines: ['ああ、整体師か。…手を見ればわかる。ここの患者さんには触らないでくれよ。ここは国に認められた病院だ。',
             '整体？ 筋をほぐして病気が治るなら、医者はいらないだろう。資格もない、保険もきかない。うさんくさいにもほどがある。',
             '「手を当ててもらったら楽になった」？ それは気のせいだ。そんなものに金を払う人間の気が知れん。…はっきり言って、バカだよ。',

@@ -2010,7 +2010,8 @@
         const n = s.flags['talk_' + id] || 0;
         s.flags['talk_' + id] = n + 1;
         G.save();
-        return talk([[who, npc.folk.lines[Math.min(n, npc.folk.lines.length - 1)]]]);
+        const ln = npc.folk.lines[Math.min(n, npc.folk.lines.length - 1)];
+        return talk([Array.isArray(ln) ? ln : [who, ln]]); // ['hero', '…'] なら主人公の台詞
       }
       const firstTime = !friendOf(id);
       meet(id);

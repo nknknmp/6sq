@@ -686,7 +686,7 @@
     (M.room.def.guests || []).forEach((g, i) => {
       const x = OX + g.x;
       const y = OY + g.y;
-      NPCS.push({ id: g.id || `guest_${M.town.id}_${b.type}_${i}`, name: g.name, look: g.look, folk: { lines: g.lines, first: g.first }, story: false, fixed: true, x, y, px: x, py: y, home: { x, y }, dir: g.dir || 'down', next: Infinity, lift: g.lift || 0, bath: g.bath });
+      NPCS.push({ id: g.id || `guest_${M.town.id}_${b.type}_${i}`, name: g.name, look: g.look, folk: { lines: g.lines, first: g.first, perTalk: g.perTalk }, story: false, fixed: true, x, y, px: x, py: y, home: { x, y }, dir: g.dir || 'down', next: Infinity, lift: g.lift || 0, bath: g.bath });
     });
     const st = M.room.def.start && opts.wake ? M.room.def.start : { x: Math.floor(RW / 2), y: RH - 2, dir: 'up' };
     P = { x: OX + st.x, y: OY + st.y, px: OX + st.x, py: OY + st.y, dir: st.dir || 'up', path: [], then: null, anim: 0, moving: false };
@@ -2005,6 +2005,13 @@
     const who = { name: npc.name, look: npc.look };
     if (npc.folk && npc.folk.farm) return farmTalk(npc, who);
     if (npc.folk) {
+      // perTalk：話すたびに次の行へ（最後の行で止まる）。進み具合は flags['talk_<id>']
+      if (npc.folk.perTalk) {
+        const n = s.flags['talk_' + id] || 0;
+        s.flags['talk_' + id] = n + 1;
+        G.save();
+        return talk([[who, npc.folk.lines[Math.min(n, npc.folk.lines.length - 1)]]]);
+      }
       const firstTime = !friendOf(id);
       meet(id);
       if (firstTime && npc.folk.first) return talk(npc.folk.first.map((t) => [who, t]));
